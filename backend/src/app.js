@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
+import mongoose from 'mongoose';
 import env from './config/env.js';
 import errorHandler from './middleware/errorHandler.js';
 import authRoutes from './routes/auth.routes.js';
@@ -35,7 +36,15 @@ if (env.NODE_ENV === 'development') {
 
 // Health check
 app.get('/api/health', (req, res) => {
-  res.json({ success: true, message: 'API is running', timestamp: new Date().toISOString() });
+  const dbState = ['disconnected', 'connected', 'connecting', 'disconnecting'];
+  res.json({
+    success: true,
+    message: 'API is running',
+    timestamp: new Date().toISOString(),
+    db: dbState[mongoose.connection.readyState] || 'unknown',
+    dbHost: mongoose.connection.host || 'none',
+    uriPrefix: (env.MONGODB_URI || '').substring(0, 50) + '...',
+  });
 });
 
 // Routes
