@@ -40,18 +40,14 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
       <div className={cn('flex h-16 items-center border-b px-4', collapsed && 'justify-center px-2')}>
         {!collapsed ? (
           <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground font-bold text-sm">
-              TB
-            </div>
+            <img src="/logo.png" alt="ISKCON" className="h-10 w-10 object-contain" />
             <div>
               <h1 className="text-sm font-bold leading-none">Terkadamba</h1>
               <p className="text-xs text-muted-foreground">BACE Database</p>
             </div>
           </div>
         ) : (
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground font-bold text-sm">
-            TB
-          </div>
+          <img src="/logo.png" alt="ISKCON" className="h-8 w-8 object-contain" />
         )}
       </div>
 

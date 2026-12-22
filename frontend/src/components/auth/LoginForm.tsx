@@ -38,9 +38,7 @@ export default function LoginForm() {
     <div className="flex min-h-screen items-center justify-center bg-background p-4">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-primary text-primary-foreground font-bold text-xl">
-            TB
-          </div>
+          <img src="/logo.png" alt="ISKCON" className="mx-auto mb-4 h-20 w-20 object-contain" />
           <CardTitle className="text-2xl">Terkadamba BACE</CardTitle>
           <CardDescription>Sign in to the Devotee Database</CardDescription>
         </CardHeader>
