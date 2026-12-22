@@ -1,0 +1,166 @@
+import { useParams, useNavigate } from 'react-router-dom';
+import { useDevotee } from '@/hooks/useDevotees';
+import { useAuth } from '@/context/AuthContext';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Separator } from '@/components/ui/separator';
+import { ArrowLeft, Pencil, Phone, Mail, MapPin, Briefcase, Calendar, Heart } from 'lucide-react';
+import { format } from 'date-fns';
+
+export default function DevoteeDetailPage() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const { isAdmin } = useAuth();
+  const { data, isLoading } = useDevotee(id);
+  const devotee = data?.data?.devotee;
+
+  if (isLoading) {
+    return (
+      <div className="space-y-6">
+        <Skeleton className="h-8 w-48" />
+        <div className="grid gap-4 md:grid-cols-2">
+          <Skeleton className="h-64" />
+          <Skeleton className="h-64" />
+        </div>
+      </div>
+    );
+  }
+
+  if (!devotee) {
+    return (
+      <div className="flex flex-col items-center justify-center py-12">
+        <p className="text-muted-foreground">Devotee not found</p>
+        <Button variant="outline" className="mt-4" onClick={() => navigate('/devotees')}>
+          Go back
+        </Button>
+      </div>
+    );
+  }
+
+  const InfoRow = ({ label, value, icon: Icon }: { label: string; value: string | number | undefined; icon?: React.ElementType }) => (
+    <div className="flex items-start gap-3 py-2">
+      {Icon && <Icon className="mt-0.5 h-4 w-4 text-muted-foreground shrink-0" />}
+      <div>
+        <p className="text-xs text-muted-foreground">{label}</p>
+        <p className="text-sm font-medium">{value || '-'}</p>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-4">
+          <Button variant="ghost" size="icon" onClick={() => navigate('/devotees')}>
+            <ArrowLeft className="h-5 w-5" />
+          </Button>
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight">
+              {devotee.firstName} {devotee.lastName}
+            </h1>
+            {devotee.spiritualName && (
+              <p className="text-muted-foreground">{devotee.spiritualName}</p>
+            )}
+          </div>
+        </div>
+        {isAdmin && (
+          <Button onClick={() => navigate(`/devotees/${id}/edit`)}>
+            <Pencil className="mr-2 h-4 w-4" />
+            Edit
+          </Button>
+        )}
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Contact Information</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-1">
+            <InfoRow label="Phone" value={devotee.phone} icon={Phone} />
+            {devotee.alternatePhone && <InfoRow label="Alternate Phone" value={devotee.alternatePhone} icon={Phone} />}
+            <InfoRow label="Email" value={devotee.email} icon={Mail} />
+            <InfoRow label="Gender" value={devotee.gender} />
+            <InfoRow label="Date of Birth" value={devotee.dateOfBirth ? format(new Date(devotee.dateOfBirth), 'dd MMM yyyy') : undefined} icon={Calendar} />
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Address</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-1">
+            <InfoRow label="Current Address" value={[devotee.currentAddress?.street, devotee.currentAddress?.city, devotee.currentAddress?.state, devotee.currentAddress?.pincode].filter(Boolean).join(', ')} icon={MapPin} />
+            <InfoRow label="Permanent Address" value={[devotee.permanentAddress?.street, devotee.permanentAddress?.city, devotee.permanentAddress?.state, devotee.permanentAddress?.pincode].filter(Boolean).join(', ')} icon={MapPin} />
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Professional</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-1">
+            <InfoRow label="Occupation Type" value={devotee.occupationType} icon={Briefcase} />
+            <InfoRow label="Occupation" value={devotee.occupation} />
+            <InfoRow label="Organization" value={devotee.currentOrganization} />
+            <InfoRow label="Designation" value={devotee.designation} />
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">ISKCON Connection</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-1">
+            <InfoRow label="Connection Source" value={devotee.connectionSource} />
+            <InfoRow label="Connected Since" value={devotee.connectedSince ? format(new Date(devotee.connectedSince), 'dd MMM yyyy') : undefined} />
+            <InfoRow label="College" value={devotee.collegeName} />
+            <InfoRow label="Batch Year" value={devotee.batchYear} />
+            <div className="flex gap-2 pt-1">
+              {devotee.isAlumni && <Badge variant="secondary">Alumni</Badge>}
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Spiritual</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-1">
+            <InfoRow label="Chanting Rounds" value={devotee.chantingRounds} />
+            <InfoRow label="Initiation Status" value={devotee.initiationStatus} />
+            <InfoRow label="Counselor" value={devotee.counselor} />
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Personal & Donation</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-1">
+            <InfoRow label="Married" value={devotee.isMarried ? 'Yes' : 'No'} icon={Heart} />
+            {devotee.isMarried && devotee.anniversary && (
+              <InfoRow label="Anniversary" value={format(new Date(devotee.anniversary), 'dd MMM yyyy')} />
+            )}
+            <Separator className="my-2" />
+            <InfoRow label="ECS Donor" value={devotee.isECSDonor ? `Yes - ₹${devotee.ecsAmount?.toLocaleString('en-IN')}` : 'No'} />
+            {devotee.isECSDonor && <InfoRow label="Frequency" value={devotee.donationFrequency} />}
+          </CardContent>
+        </Card>
+      </div>
+
+      {devotee.remark && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Remarks</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-sm">{devotee.remark}</p>
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+}

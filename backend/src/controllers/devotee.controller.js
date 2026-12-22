@@ -1,0 +1,279 @@
+import Devotee from '../models/Devotee.js';
+import { successResponse, errorResponse, paginatedResponse } from '../utils/apiResponse.js';
+import { parseCSV } from '../utils/csvParser.js';
+import { invalidateCache } from '../middleware/cache.middleware.js';
+import { Parser as Json2CsvParser } from 'json2csv';
+
+const CACHE_PATTERNS = ['/api/devotees', '/api/analytics'];
+
+export const getDevotees = async (req, res, next) => {
+  try {
+    const {
+      page = 1,
+      limit = 10,
+      search = '',
+      sortBy = 'createdAt',
+      sortOrder = 'desc',
+      gender,
+      occupationType,
+      connectionSource,
+      initiationStatus,
+      isECSDonor,
+      isMarried,
+      isActive,
+      city,
+      chantingRoundsMin,
+      chantingRoundsMax,
+    } = req.query;
+
+    const pageNum = parseInt(page, 10);
+    const limitNum = parseInt(limit, 10);
+
+    // Build filter
+    const filter = {};
+
+    if (search) {
+      filter.$or = [
+        { firstName: { $regex: search, $options: 'i' } },
+        { lastName: { $regex: search, $options: 'i' } },
+        { spiritualName: { $regex: search, $options: 'i' } },
+        { phone: { $regex: search, $options: 'i' } },
+        { email: { $regex: search, $options: 'i' } },
+        { currentOrganization: { $regex: search, $options: 'i' } },
+      ];
+    }
+
+    if (gender) filter.gender = gender;
+    if (occupationType) filter.occupationType = occupationType;
+    if (connectionSource) filter.connectionSource = connectionSource;
+    if (initiationStatus) filter.initiationStatus = initiationStatus;
+    if (isECSDonor !== undefined) filter.isECSDonor = isECSDonor === 'true';
+    if (isMarried !== undefined) filter.isMarried = isMarried === 'true';
+    if (isActive !== undefined) filter.isActive = isActive === 'true';
+    else filter.isActive = true; // Default: only active
+    if (city) filter['currentAddress.city'] = { $regex: city, $options: 'i' };
+
+    if (chantingRoundsMin || chantingRoundsMax) {
+      filter.chantingRounds = {};
+      if (chantingRoundsMin) filter.chantingRounds.$gte = parseInt(chantingRoundsMin, 10);
+      if (chantingRoundsMax) filter.chantingRounds.$lte = parseInt(chantingRoundsMax, 10);
+    }
+
+    // Sort
+    const sort = {};
+    sort[sortBy] = sortOrder === 'asc' ? 1 : -1;
+
+    const total = await Devotee.countDocuments(filter);
+    const devotees = await Devotee.find(filter)
+      .sort(sort)
+      .skip((pageNum - 1) * limitNum)
+      .limit(limitNum)
+      .populate('createdBy', 'name')
+      .populate('updatedBy', 'name')
+      .lean();
+
+    return paginatedResponse(res, devotees, {
+      page: pageNum,
+      limit: limitNum,
+      total,
+      totalPages: Math.ceil(total / limitNum),
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getDevotee = async (req, res, next) => {
+  try {
+    const devotee = await Devotee.findById(req.params.id)
+      .populate('createdBy', 'name')
+      .populate('updatedBy', 'name');
+
+    if (!devotee) {
+      return errorResponse(res, 'Devotee not found', 404);
+    }
+
+    return successResponse(res, { devotee });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const createDevotee = async (req, res, next) => {
+  try {
+    const devoteeData = {
+      ...req.body,
+      createdBy: req.user.userId,
+      updatedBy: req.user.userId,
+    };
+
+    // Handle date fields
+    if (devoteeData.dateOfBirth) devoteeData.dateOfBirth = new Date(devoteeData.dateOfBirth);
+    if (devoteeData.anniversary) devoteeData.anniversary = new Date(devoteeData.anniversary);
+    if (devoteeData.connectedSince) devoteeData.connectedSince = new Date(devoteeData.connectedSince);
+
+    // If sameAsPermanent, copy permanent to current
+    if (devoteeData.sameAsPermanent && devoteeData.permanentAddress) {
+      devoteeData.currentAddress = { ...devoteeData.permanentAddress };
+    }
+
+    const devotee = await Devotee.create(devoteeData);
+    invalidateCache(CACHE_PATTERNS);
+
+    return successResponse(res, { devotee }, 'Devotee created successfully', 201);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const updateDevotee = async (req, res, next) => {
+  try {
+    const updateData = {
+      ...req.body,
+      updatedBy: req.user.userId,
+    };
+
+    if (updateData.dateOfBirth) updateData.dateOfBirth = new Date(updateData.dateOfBirth);
+    if (updateData.anniversary) updateData.anniversary = new Date(updateData.anniversary);
+    if (updateData.connectedSince) updateData.connectedSince = new Date(updateData.connectedSince);
+
+    if (updateData.sameAsPermanent && updateData.permanentAddress) {
+      updateData.currentAddress = { ...updateData.permanentAddress };
+    }
+
+    const devotee = await Devotee.findByIdAndUpdate(req.params.id, updateData, {
+      new: true,
+      runValidators: true,
+    });
+
+    if (!devotee) {
+      return errorResponse(res, 'Devotee not found', 404);
+    }
+
+    invalidateCache(CACHE_PATTERNS);
+    return successResponse(res, { devotee }, 'Devotee updated successfully');
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const deleteDevotee = async (req, res, next) => {
+  try {
+    const devotee = await Devotee.findByIdAndUpdate(
+      req.params.id,
+      { isActive: false, updatedBy: req.user.userId },
+      { new: true }
+    );
+
+    if (!devotee) {
+      return errorResponse(res, 'Devotee not found', 404);
+    }
+
+    invalidateCache(CACHE_PATTERNS);
+    return successResponse(res, null, 'Devotee deactivated successfully');
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const bulkImport = async (req, res, next) => {
+  try {
+    if (!req.file) {
+      return errorResponse(res, 'CSV file is required', 400);
+    }
+
+    const rows = await parseCSV(req.file.buffer);
+    if (rows.length === 0) {
+      return errorResponse(res, 'CSV file is empty', 400);
+    }
+
+    const results = { success: 0, failed: 0, errors: [] };
+
+    for (let i = 0; i < rows.length; i++) {
+      try {
+        const row = rows[i];
+        const devoteeData = {
+          firstName: row.firstName || row['First Name'] || '',
+          lastName: row.lastName || row['Last Name'] || '',
+          spiritualName: row.spiritualName || row['Spiritual Name'] || '',
+          phone: row.phone || row['Phone'] || '',
+          alternatePhone: row.alternatePhone || row['Alternate Phone'] || '',
+          email: row.email || row['Email'] || '',
+          gender: row.gender || row['Gender'] || undefined,
+          occupation: row.occupation || row['Occupation'] || '',
+          occupationType: row.occupationType || row['Occupation Type'] || '',
+          currentOrganization: row.currentOrganization || row['Organization'] || '',
+          designation: row.designation || row['Designation'] || '',
+          connectionSource: row.connectionSource || row['Connection Source'] || '',
+          collegeName: row.collegeName || row['College Name'] || '',
+          chantingRounds: parseInt(row.chantingRounds || row['Chanting Rounds'] || '0', 10),
+          initiationStatus: row.initiationStatus || row['Initiation Status'] || 'Not Initiated',
+          counselor: row.counselor || row['Counselor'] || '',
+          isMarried: row.isMarried === 'true' || row.isMarried === 'yes' || row['Is Married'] === 'true' || row['Is Married'] === 'yes',
+          isECSDonor: row.isECSDonor === 'true' || row.isECSDonor === 'yes' || row['ECS Donor'] === 'true' || row['ECS Donor'] === 'yes',
+          ecsAmount: parseFloat(row.ecsAmount || row['ECS Amount'] || '0'),
+          donationFrequency: row.donationFrequency || row['Donation Frequency'] || '',
+          remark: row.remark || row['Remark'] || '',
+          permanentAddress: {
+            city: row['Permanent City'] || row.permanentCity || '',
+            state: row['Permanent State'] || row.permanentState || '',
+            pincode: row['Permanent Pincode'] || row.permanentPincode || '',
+          },
+          currentAddress: {
+            city: row['Current City'] || row.currentCity || '',
+            state: row['Current State'] || row.currentState || '',
+            pincode: row['Current Pincode'] || row.currentPincode || '',
+          },
+          createdBy: req.user.userId,
+          updatedBy: req.user.userId,
+        };
+
+        // Remove empty email to avoid duplicate key on empty string
+        if (!devoteeData.email) delete devoteeData.email;
+
+        await Devotee.create(devoteeData);
+        results.success++;
+      } catch (err) {
+        results.failed++;
+        results.errors.push({
+          row: i + 1,
+          message: err.message,
+        });
+      }
+    }
+
+    invalidateCache(CACHE_PATTERNS);
+    return successResponse(res, results, `Import complete: ${results.success} added, ${results.failed} failed`);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const exportDevotees = async (req, res, next) => {
+  try {
+    const filter = { isActive: true };
+    const devotees = await Devotee.find(filter).lean();
+
+    const fields = [
+      'firstName', 'lastName', 'spiritualName', 'phone', 'alternatePhone', 'email',
+      'dateOfBirth', 'gender',
+      'permanentAddress.city', 'permanentAddress.state', 'permanentAddress.pincode',
+      'currentAddress.city', 'currentAddress.state', 'currentAddress.pincode',
+      'occupation', 'occupationType', 'currentOrganization', 'designation',
+      'connectionSource', 'collegeName', 'isAlumni', 'batchYear',
+      'chantingRounds', 'initiationStatus', 'counselor',
+      'isMarried', 'anniversary',
+      'isECSDonor', 'ecsAmount', 'donationFrequency',
+      'remark',
+    ];
+
+    const parser = new Json2CsvParser({ fields });
+    const csvData = parser.parse(devotees);
+
+    res.setHeader('Content-Type', 'text/csv');
+    res.setHeader('Content-Disposition', 'attachment; filename=devotees.csv');
+    return res.status(200).send(csvData);
+  } catch (error) {
+    next(error);
+  }
+};
