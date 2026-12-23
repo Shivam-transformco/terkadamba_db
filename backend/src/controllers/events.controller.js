@@ -6,46 +6,12 @@ function buildDateRangeAggregation(field, startDate, endDate) {
   const start = new Date(startDate);
   const end = new Date(endDate);
 
-  // If range doesn't cross year boundary
-  if (start.getMonth() < end.getMonth() || 
-      (start.getMonth() === end.getMonth() && start.getDate() <= end.getDate())) {
-    return [
-      { $match: { [field]: { $exists: true, $ne: null }, isActive: true } },
-      {
-        $addFields: {
-          _month: { $month: `$${field}` },
-          _day: { $dayOfMonth: `$${field}` },
-        },
-      },
-      {
-        $match: {
-          $or: [
-            {
-              _month: { $gt: start.getMonth() + 1, $lt: end.getMonth() + 1 },
-            },
-            {
-              _month: start.getMonth() + 1,
-              _day: { $gte: start.getDate() },
-            },
-            {
-              _month: end.getMonth() + 1,
-              _day: { $lte: end.getDate() },
-            },
-          ],
-        },
-      },
-      {
-        $project: {
-          firstName: 1, lastName: 1, spiritualName: 1, phone: 1, email: 1,
-          [field]: 1, _month: 1, _day: 1, currentAddress: 1, tags: 1,
-        },
-      },
-      { $sort: { _month: 1, _day: 1 } },
-    ];
-  }
+  const sm = start.getMonth() + 1; // 1-based month
+  const sd = start.getDate();
+  const em = end.getMonth() + 1;
+  const ed = end.getDate();
 
-  // Range crosses year boundary (e.g. Dec 28 to Jan 3)
-  return [
+  const baseStages = [
     { $match: { [field]: { $exists: true, $ne: null }, isActive: true } },
     {
       $addFields: {
@@ -53,24 +19,63 @@ function buildDateRangeAggregation(field, startDate, endDate) {
         _day: { $dayOfMonth: `$${field}` },
       },
     },
-    {
-      $match: {
-        $or: [
-          { _month: { $gt: start.getMonth() + 1 } },
-          { _month: start.getMonth() + 1, _day: { $gte: start.getDate() } },
-          { _month: { $lt: end.getMonth() + 1 } },
-          { _month: end.getMonth() + 1, _day: { $lte: end.getDate() } },
-        ],
-      },
-    },
-    {
-      $project: {
-        firstName: 1, lastName: 1, spiritualName: 1, phone: 1, email: 1,
-        [field]: 1, _month: 1, _day: 1, currentAddress: 1, tags: 1,
-      },
-    },
-    { $sort: { _month: 1, _day: 1 } },
   ];
+
+  const projectStage = {
+    $project: {
+      firstName: 1, lastName: 1, spiritualName: 1, phone: 1, email: 1,
+      [field]: 1, _month: 1, _day: 1, currentAddress: 1, tags: 1,
+    },
+  };
+
+  const sortStage = { $sort: { _month: 1, _day: 1 } };
+
+  // Same day: exact match
+  if (sm === em && sd === ed) {
+    return [...baseStages, { $match: { _month: sm, _day: sd } }, projectStage, sortStage];
+  }
+
+  // Same month: day range within that month
+  if (sm === em) {
+    return [
+      ...baseStages,
+      { $match: { _month: sm, _day: { $gte: sd, $lte: ed } } },
+      projectStage,
+      sortStage,
+    ];
+  }
+
+  // Different months, no year boundary crossing (start month < end month)
+  if (sm < em) {
+    const conditions = [];
+    // Start month: days >= startDay
+    conditions.push({ _month: sm, _day: { $gte: sd } });
+    // Full months between start and end
+    if (em - sm > 1) {
+      conditions.push({ _month: { $gt: sm, $lt: em } });
+    }
+    // End month: days <= endDay
+    conditions.push({ _month: em, _day: { $lte: ed } });
+
+    return [...baseStages, { $match: { $or: conditions } }, projectStage, sortStage];
+  }
+
+  // Year boundary crossing (e.g. Dec 20 to Jan 10): sm > em
+  const conditions = [];
+  // Start month: days >= startDay
+  conditions.push({ _month: sm, _day: { $gte: sd } });
+  // Months after start month through December
+  if (sm < 12) {
+    conditions.push({ _month: { $gt: sm } });
+  }
+  // Months from January before end month
+  if (em > 1) {
+    conditions.push({ _month: { $lt: em } });
+  }
+  // End month: days <= endDay
+  conditions.push({ _month: em, _day: { $lte: ed } });
+
+  return [...baseStages, { $match: { $or: conditions } }, projectStage, sortStage];
 }
 
 function buildExactDateAggregation(field, month, day) {

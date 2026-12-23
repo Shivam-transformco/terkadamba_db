@@ -106,7 +106,7 @@ function EventList({ birthdays, anniversaries, isLoading, emptyMessage, onDevote
         {anniversaries.length > 0 && (
           <div className="flex items-center gap-1.5">
             <Heart className="h-4 w-4 text-violet-500" />
-            <span className="text-sm font-medium">{anniversaries.length} Anniversary{anniversaries.length !== 1 ? 'ies' : ''}</span>
+            <span className="text-sm font-medium">{anniversaries.length} {anniversaries.length !== 1 ? 'Anniversaries' : 'Anniversary'}</span>
           </div>
         )}
       </div>
