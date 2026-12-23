@@ -37,6 +37,7 @@ const devoteeSchema = new mongoose.Schema(
       sparse: true,
       lowercase: true,
       trim: true,
+      set: (v) => (!v || v.trim() === '' ? null : v),
     },
     dateOfBirth: { type: Date },
     gender: {
