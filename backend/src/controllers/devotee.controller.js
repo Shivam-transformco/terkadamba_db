@@ -160,6 +160,11 @@ export const createDevotee = async (req, res, next) => {
       updatedBy: req.user.userId,
     };
 
+    // Convert empty email to null to avoid duplicate key on sparse unique index
+    if (!devoteeData.email || devoteeData.email.trim() === '') {
+      devoteeData.email = null;
+    }
+
     // Handle date fields
     if (devoteeData.dateOfBirth) devoteeData.dateOfBirth = new Date(devoteeData.dateOfBirth);
     if (devoteeData.anniversary) devoteeData.anniversary = new Date(devoteeData.anniversary);
@@ -185,6 +190,11 @@ export const updateDevotee = async (req, res, next) => {
       ...req.body,
       updatedBy: req.user.userId,
     };
+
+    // Convert empty email to null
+    if ('email' in updateData && (!updateData.email || updateData.email.trim() === '')) {
+      updateData.email = null;
+    }
 
     if (updateData.dateOfBirth) updateData.dateOfBirth = new Date(updateData.dateOfBirth);
     if (updateData.anniversary) updateData.anniversary = new Date(updateData.anniversary);
