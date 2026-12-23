@@ -44,6 +44,10 @@ export interface Devotee {
   ecsAmount: number;
   donationFrequency: string;
 
+  education: string;
+  willingToVolunteer: 'Yes' | 'No' | 'Maybe' | '';
+  supportExpected: string;
+
   remark: string;
   tags: string[];
   profileImage: string;

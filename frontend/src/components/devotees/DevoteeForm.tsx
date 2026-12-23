@@ -14,7 +14,7 @@ import type { Devotee } from '@/types/devotee';
 
 const formSchema = z.object({
   firstName: z.string().min(1, 'First name is required'),
-  lastName: z.string().min(1, 'Last name is required'),
+  lastName: z.string().optional().default(''),
   spiritualName: z.string().optional().default(''),
   phone: z.string().min(10, 'Phone must be at least 10 digits'),
   alternatePhone: z.string().optional().default(''),
@@ -53,6 +53,9 @@ const formSchema = z.object({
   isECSDonor: z.boolean().optional().default(false),
   ecsAmount: z.coerce.number().min(0).optional().default(0),
   donationFrequency: z.string().optional().default(''),
+  education: z.string().optional().default(''),
+  willingToVolunteer: z.string().optional().default(''),
+  supportExpected: z.string().optional().default(''),
   remark: z.string().optional().default(''),
   tags: z.array(z.string()).optional().default([]),
 });
@@ -112,6 +115,9 @@ export default function DevoteeForm({ initialData, onSubmit, isLoading, mode }: 
       isECSDonor: initialData?.isECSDonor || false,
       ecsAmount: initialData?.ecsAmount || 0,
       donationFrequency: initialData?.donationFrequency || '',
+      education: initialData?.education || '',
+      willingToVolunteer: initialData?.willingToVolunteer || '',
+      supportExpected: initialData?.supportExpected || '',
       remark: initialData?.remark || '',
       tags: initialData?.tags || [],
     },
@@ -255,6 +261,10 @@ export default function DevoteeForm({ initialData, onSubmit, isLoading, mode }: 
             <Label>Designation</Label>
             <Input {...register('designation')} placeholder="Designation" />
           </div>
+          <div className="space-y-2 sm:col-span-2">
+            <Label>Education</Label>
+            <Input {...register('education')} placeholder="e.g. B.Tech, IIT Delhi" />
+          </div>
         </CardContent>
       </Card>
 
@@ -356,6 +366,28 @@ export default function DevoteeForm({ initialData, onSubmit, isLoading, mode }: 
               </div>
             </>
           )}
+        </CardContent>
+      </Card>
+
+      {/* Volunteer & Support */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">Volunteer & Support</CardTitle>
+        </CardHeader>
+        <CardContent className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="space-y-2">
+            <Label>Willing to Volunteer</Label>
+            <Select value={watch('willingToVolunteer')} onValueChange={(v) => setValue('willingToVolunteer', v)}>
+              <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
+              <SelectContent>
+                {['Yes', 'No', 'Maybe'].map((v) => <SelectItem key={v} value={v}>{v}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-2 sm:col-span-2">
+            <Label>Support Expected from BACE</Label>
+            <Input {...register('supportExpected')} placeholder="e.g. Spiritual guidance, Seva opportunities" />
+          </div>
         </CardContent>
       </Card>
 

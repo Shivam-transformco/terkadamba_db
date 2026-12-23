@@ -20,8 +20,8 @@ const devoteeSchema = new mongoose.Schema(
     },
     lastName: {
       type: String,
-      required: [true, 'Last name is required'],
       trim: true,
+      default: '',
     },
     spiritualName: { type: String, trim: true, default: '' },
     phone: {
@@ -91,6 +91,17 @@ const devoteeSchema = new mongoose.Schema(
       enum: ['Monthly', 'Quarterly', 'Yearly', 'One-time', ''],
       default: '',
     },
+
+    // Education
+    education: { type: String, trim: true, default: '' },
+
+    // Volunteer & Support
+    willingToVolunteer: {
+      type: String,
+      enum: ['Yes', 'No', 'Maybe', ''],
+      default: '',
+    },
+    supportExpected: { type: String, trim: true, default: '' },
 
     // Additional
     remark: { type: String, trim: true, default: '' },
