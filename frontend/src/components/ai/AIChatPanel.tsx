@@ -69,7 +69,7 @@ export default function AIChatPanel() {
   };
 
   return (
-    <div className="flex h-[calc(100vh-12rem)] flex-col">
+    <div className="flex h-[calc(100vh-10rem)] sm:h-[calc(100vh-12rem)] flex-col">
       <ScrollArea className="flex-1 pr-4" ref={scrollRef}>
         <div className="space-y-4 pb-4">
           {messages.map((msg, i) => (
@@ -79,7 +79,7 @@ export default function AIChatPanel() {
                   <Bot className="h-4 w-4" />
                 </div>
               )}
-              <div className={`max-w-[80%] space-y-2 ${msg.role === 'user' ? 'text-right' : ''}`}>
+              <div className={`max-w-[90%] sm:max-w-[80%] space-y-2 ${msg.role === 'user' ? 'text-right' : ''}`}>
                 <Card className={msg.role === 'user' ? 'bg-primary text-primary-foreground' : ''}>
                   <CardContent className="p-3">
                     <p className="text-sm whitespace-pre-wrap">{msg.content}</p>

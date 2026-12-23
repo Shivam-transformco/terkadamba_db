@@ -21,10 +21,10 @@ export default function DashboardPage() {
   const connection = useConnection();
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-5 sm:space-y-8">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Dashboard</h1>
-        <p className="text-muted-foreground">Analytics overview of Terkadamba BACE devotees</p>
+        <h1 className="text-xl sm:text-2xl font-bold tracking-tight">Dashboard</h1>
+        <p className="text-sm sm:text-base text-muted-foreground">Analytics overview of Terkadamba BACE devotees</p>
       </div>
 
       <OverviewCards data={overview.data?.data} isLoading={overview.isLoading} />

@@ -129,7 +129,7 @@ export default function DevoteeForm({ initialData, onSubmit, isLoading, mode }: 
   const isMarried = watch('isMarried');
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 sm:space-y-6">
       {/* Personal Information */}
       <Card>
         <CardHeader>

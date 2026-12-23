@@ -51,29 +51,29 @@ export default function DevoteeDetailPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <Button variant="ghost" size="icon" onClick={() => navigate('/devotees')}>
+      <div className="flex items-start sm:items-center justify-between gap-3">
+        <div className="flex items-start sm:items-center gap-3 sm:gap-4 min-w-0">
+          <Button variant="ghost" size="icon" className="shrink-0 mt-0.5 sm:mt-0" onClick={() => navigate('/devotees')}>
             <ArrowLeft className="h-5 w-5" />
           </Button>
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight">
+          <div className="min-w-0">
+            <h1 className="text-lg sm:text-2xl font-bold tracking-tight truncate">
               {devotee.firstName} {devotee.lastName}
             </h1>
             {devotee.spiritualName && (
-              <p className="text-muted-foreground">{devotee.spiritualName}</p>
+              <p className="text-sm sm:text-base text-muted-foreground truncate">{devotee.spiritualName}</p>
             )}
           </div>
         </div>
         {isAdmin && (
-          <Button onClick={() => navigate(`/devotees/${id}/edit`)}>
-            <Pencil className="mr-2 h-4 w-4" />
-            Edit
+          <Button size="sm" className="shrink-0" onClick={() => navigate(`/devotees/${id}/edit`)}>
+            <Pencil className="h-4 w-4 sm:mr-2" />
+            <span className="hidden sm:inline">Edit</span>
           </Button>
         )}
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-3 sm:gap-4 md:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle className="text-base">Contact Information</CardTitle>

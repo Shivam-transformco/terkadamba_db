@@ -65,7 +65,10 @@ export default function DevoteeTable({
   const { isAdmin } = useAuth();
   const [sorting, setSorting] = useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
-  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
+  const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
+  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>(
+    isMobile ? { email: false, currentAddress: false, occupationType: false, connectionSource: false, createdAt: false, isECSDonor: false, select: false } : {}
+  );
   const [rowSelection, setRowSelection] = useState({});
 
   const columns = getColumns({ onView, onEdit, onDelete, isAdmin });
@@ -91,7 +94,7 @@ export default function DevoteeTable({
   return (
     <div className="space-y-4">
       {/* Toolbar */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative flex-1 max-w-sm">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
@@ -101,12 +104,12 @@ export default function DevoteeTable({
             className="pl-10 border-0 bg-card shadow-sm focus-visible:ring-1 focus-visible:ring-primary/30"
           />
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline" size="sm" className="border-0 bg-card shadow-sm">
-                <SlidersHorizontal className="mr-2 h-4 w-4" />
-                Columns
+                <SlidersHorizontal className="h-4 w-4 sm:mr-2" />
+                <span className="hidden sm:inline">Columns</span>
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48">
@@ -123,18 +126,18 @@ export default function DevoteeTable({
             </DropdownMenuContent>
           </DropdownMenu>
           <Button variant="outline" size="sm" onClick={onExport} className="border-0 bg-card shadow-sm">
-            <Download className="mr-2 h-4 w-4" />
-            Export
+            <Download className="h-4 w-4 sm:mr-2" />
+            <span className="hidden sm:inline">Export</span>
           </Button>
           {isAdmin && (
             <>
               <Button variant="outline" size="sm" onClick={onImport} className="border-0 bg-card shadow-sm">
-                <Upload className="mr-2 h-4 w-4" />
-                Import
+                <Upload className="h-4 w-4 sm:mr-2" />
+                <span className="hidden sm:inline">Import</span>
               </Button>
               <Button size="sm" onClick={onAdd} className="shadow-sm">
-                <Plus className="mr-2 h-4 w-4" />
-                Add Devotee
+                <Plus className="h-4 w-4 sm:mr-2" />
+                <span className="hidden sm:inline">Add Devotee</span>
               </Button>
             </>
           )}
@@ -142,7 +145,7 @@ export default function DevoteeTable({
       </div>
 
       {/* Table */}
-      <div className="rounded-xl border-0 bg-card shadow-sm overflow-hidden">
+      <div className="rounded-xl border-0 bg-card shadow-sm overflow-x-auto -mx-3 sm:mx-0">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
@@ -201,17 +204,16 @@ export default function DevoteeTable({
       </div>
 
       {/* Pagination */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="text-sm text-muted-foreground">
-          Showing <span className="font-medium text-foreground">{((pagination.page - 1) * pagination.limit) + 1}</span> to{' '}
-          <span className="font-medium text-foreground">{Math.min(pagination.page * pagination.limit, pagination.total)}</span> of{' '}
-          <span className="font-medium text-foreground">{pagination.total}</span> devotees
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="text-xs sm:text-sm text-muted-foreground text-center sm:text-left">
+          <span className="font-medium text-foreground">{((pagination.page - 1) * pagination.limit) + 1}</span>–<span className="font-medium text-foreground">{Math.min(pagination.page * pagination.limit, pagination.total)}</span> of{' '}
+          <span className="font-medium text-foreground">{pagination.total}</span>
         </div>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center justify-center gap-3 sm:gap-4">
           <div className="flex items-center gap-2">
-            <span className="text-sm text-muted-foreground">Rows</span>
+            <span className="text-xs sm:text-sm text-muted-foreground">Rows</span>
             <Select value={String(pagination.limit)} onValueChange={(v) => onPageSizeChange(Number(v))}>
-              <SelectTrigger className="h-8 w-[70px] border-0 bg-card shadow-sm">
+              <SelectTrigger className="h-8 w-[65px] border-0 bg-card shadow-sm text-xs sm:text-sm">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -225,8 +227,8 @@ export default function DevoteeTable({
             <Button variant="outline" size="icon" className="h-8 w-8 border-0 bg-card shadow-sm" disabled={pagination.page <= 1} onClick={() => onPageChange(pagination.page - 1)}>
               <ChevronLeft className="h-4 w-4" />
             </Button>
-            <span className="px-3 text-sm font-medium">
-              {pagination.page} / {pagination.totalPages || 1}
+            <span className="px-2 sm:px-3 text-xs sm:text-sm font-medium">
+              {pagination.page}/{pagination.totalPages || 1}
             </span>
             <Button variant="outline" size="icon" className="h-8 w-8 border-0 bg-card shadow-sm" disabled={pagination.page >= pagination.totalPages} onClick={() => onPageChange(pagination.page + 1)}>
               <ChevronRight className="h-4 w-4" />

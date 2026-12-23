@@ -21,7 +21,7 @@ export default function MainLayout() {
       {/* Mobile sidebar */}
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
         <SheetContent side="left" className="w-64 p-0">
-          <Sidebar collapsed={false} onToggle={() => setMobileOpen(false)} />
+          <Sidebar collapsed={false} onToggle={() => setMobileOpen(false)} onNavigate={() => setMobileOpen(false)} />
         </SheetContent>
       </Sheet>
 
@@ -34,7 +34,7 @@ export default function MainLayout() {
         )}
       >
         <Header onMenuClick={() => setMobileOpen(true)} />
-        <main className="p-6">
+        <main className="p-3 sm:p-6">
           <AnimatePresence mode="wait">
             <motion.div
               key={location.pathname}

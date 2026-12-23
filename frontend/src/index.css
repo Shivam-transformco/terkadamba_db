@@ -123,6 +123,13 @@
   }
 }
 
+/* Better mobile touch targets */
+@media (max-width: 639px) {
+  .overflow-x-auto table {
+    min-width: 600px;
+  }
+}
+
 /* Smooth scrollbar */
 ::-webkit-scrollbar {
   width: 6px;

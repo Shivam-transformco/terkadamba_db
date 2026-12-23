@@ -15,6 +15,7 @@ import { motion } from 'framer-motion';
 interface SidebarProps {
   collapsed: boolean;
   onToggle: () => void;
+  onNavigate?: () => void;
 }
 
 const navItems = [
@@ -27,7 +28,7 @@ const adminItems = [
   { to: '/settings', icon: Settings, label: 'Settings' },
 ];
 
-export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
+export default function Sidebar({ collapsed, onToggle, onNavigate }: SidebarProps) {
   const { isAdmin } = useAuth();
   const location = useLocation();
 
@@ -69,6 +70,7 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
               to={item.to}
               end={item.to === '/'}
               className="relative block"
+              onClick={onNavigate}
             >
               {active && (
                 <motion.div
@@ -103,6 +105,7 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
                   key={item.to}
                   to={item.to}
                   className="relative block"
+                  onClick={onNavigate}
                 >
                   {active && (
                     <motion.div

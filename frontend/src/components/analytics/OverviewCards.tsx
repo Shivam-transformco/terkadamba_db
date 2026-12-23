@@ -85,7 +85,7 @@ const item = {
 export default function OverviewCards({ data, isLoading }: OverviewCardsProps) {
   return (
     <motion.div
-      className="grid gap-4 md:grid-cols-2 lg:grid-cols-4"
+      className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4"
       variants={container}
       initial="hidden"
       animate="show"
@@ -97,7 +97,7 @@ export default function OverviewCards({ data, isLoading }: OverviewCardsProps) {
           <motion.div key={card.key} variants={item}>
             <Card className="group relative overflow-hidden border-0 shadow-sm hover:shadow-md transition-shadow duration-300">
               <div className={`absolute top-0 right-0 h-32 w-32 -translate-y-8 translate-x-8 rounded-full ${card.bgGlow} blur-2xl transition-all duration-500 group-hover:scale-150`} />
-              <CardContent className="relative p-5">
+              <CardContent className="relative p-3 sm:p-5">
                 {isLoading ? (
                   <div className="space-y-3">
                     <Skeleton className="h-4 w-24" />
@@ -105,13 +105,13 @@ export default function OverviewCards({ data, isLoading }: OverviewCardsProps) {
                   </div>
                 ) : (
                   <>
-                    <div className="flex items-center justify-between mb-3">
-                      <p className="text-sm font-medium text-muted-foreground">{card.title}</p>
-                      <div className={`flex h-9 w-9 items-center justify-center rounded-lg ${card.iconBg}`}>
-                        <Icon className={`h-4.5 w-4.5 ${card.iconColor}`} />
+                    <div className="flex items-center justify-between mb-2 sm:mb-3">
+                      <p className="text-xs sm:text-sm font-medium text-muted-foreground">{card.title}</p>
+                      <div className={`flex h-7 w-7 sm:h-9 sm:w-9 items-center justify-center rounded-lg ${card.iconBg}`}>
+                        <Icon className={`h-3.5 w-3.5 sm:h-4.5 sm:w-4.5 ${card.iconColor}`} />
                       </div>
                     </div>
-                    <div className="text-3xl font-bold tracking-tight">
+                    <div className="text-xl sm:text-3xl font-bold tracking-tight">
                       {card.key === 'totalDonationAmount'
                         ? <AnimatedNumber value={value} prefix="₹" />
                         : <AnimatedNumber value={value} />
