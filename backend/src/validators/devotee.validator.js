@@ -10,7 +10,7 @@ const addressSchema = z.object({
 
 export const createDevoteeSchema = z.object({
   firstName: z.string().min(1, 'First name is required').trim(),
-  lastName: z.string().min(1, 'Last name is required').trim(),
+  lastName: z.string().optional().default(''),
   spiritualName: z.string().optional().default(''),
   phone: z.string().min(10, 'Phone number must be at least 10 digits').trim(),
   alternatePhone: z.string().optional().default(''),
@@ -33,7 +33,7 @@ export const createDevoteeSchema = z.object({
   isAlumni: z.boolean().optional().default(false),
   batchYear: z.string().optional().default(''),
 
-  chantingRounds: z.number().min(0).max(192).optional().default(0),
+  chantingRounds: z.coerce.number().min(0).max(192).optional().default(0),
   initiationStatus: z.enum(['Not Initiated', 'Aspiring', 'First Initiation', 'Second Initiation', '']).optional().default('Not Initiated'),
   counselor: z.string().optional().default(''),
 
@@ -41,9 +41,12 @@ export const createDevoteeSchema = z.object({
   anniversary: z.string().optional().nullable(),
 
   isECSDonor: z.boolean().optional().default(false),
-  ecsAmount: z.number().min(0).optional().default(0),
+  ecsAmount: z.coerce.number().min(0).optional().default(0),
   donationFrequency: z.enum(['Monthly', 'Quarterly', 'Yearly', 'One-time', '']).optional().default(''),
 
+  education: z.string().optional().default(''),
+  willingToVolunteer: z.enum(['Yes', 'No', 'Maybe', '']).optional().default(''),
+  supportExpected: z.string().optional().default(''),
   remark: z.string().optional().default(''),
   tags: z.array(z.string()).optional().default([]),
 });
