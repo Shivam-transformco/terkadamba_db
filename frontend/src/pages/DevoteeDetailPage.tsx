@@ -106,6 +106,7 @@ export default function DevoteeDetailPage() {
             <InfoRow label="Occupation" value={devotee.occupation} />
             <InfoRow label="Organization" value={devotee.currentOrganization} />
             <InfoRow label="Designation" value={devotee.designation} />
+            <InfoRow label="Education" value={devotee.education} />
           </CardContent>
         </Card>
 
@@ -132,6 +133,7 @@ export default function DevoteeDetailPage() {
             <InfoRow label="Chanting Rounds" value={devotee.chantingRounds} />
             <InfoRow label="Initiation Status" value={devotee.initiationStatus} />
             <InfoRow label="Counselor" value={devotee.counselor} />
+            <InfoRow label="Connected Devotee" value={devotee.connectedDevotee} />
           </CardContent>
         </Card>
 
@@ -150,6 +152,18 @@ export default function DevoteeDetailPage() {
           </CardContent>
         </Card>
       </div>
+
+      {(devotee.willingToVolunteer || devotee.supportExpected) && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Volunteer & Support</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-1">
+            <InfoRow label="Willing to Volunteer" value={devotee.willingToVolunteer} />
+            <InfoRow label="Support Expected" value={devotee.supportExpected} />
+          </CardContent>
+        </Card>
+      )}
 
       {devotee.remark && (
         <Card>
