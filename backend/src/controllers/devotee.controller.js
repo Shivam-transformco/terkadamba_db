@@ -33,14 +33,46 @@ export const getDevotees = async (req, res, next) => {
     const filter = {};
 
     if (search) {
-      filter.$or = [
-        { firstName: { $regex: search, $options: 'i' } },
-        { lastName: { $regex: search, $options: 'i' } },
-        { spiritualName: { $regex: search, $options: 'i' } },
-        { phone: { $regex: search, $options: 'i' } },
-        { email: { $regex: search, $options: 'i' } },
-        { currentOrganization: { $regex: search, $options: 'i' } },
+      const trimmed = search.trim();
+      const escaped = trimmed.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const words = trimmed.split(/\s+/).filter(Boolean);
+
+      // Single-term: regex match across many fields
+      const fieldMatches = [
+        { firstName: { $regex: escaped, $options: 'i' } },
+        { lastName: { $regex: escaped, $options: 'i' } },
+        { spiritualName: { $regex: escaped, $options: 'i' } },
+        { phone: { $regex: escaped, $options: 'i' } },
+        { email: { $regex: escaped, $options: 'i' } },
+        { currentOrganization: { $regex: escaped, $options: 'i' } },
+        { counselor: { $regex: escaped, $options: 'i' } },
+        { connectedDevotee: { $regex: escaped, $options: 'i' } },
+        { education: { $regex: escaped, $options: 'i' } },
+        { occupation: { $regex: escaped, $options: 'i' } },
+        { tags: { $regex: escaped, $options: 'i' } },
+        { 'currentAddress.street': { $regex: escaped, $options: 'i' } },
+        { 'currentAddress.city': { $regex: escaped, $options: 'i' } },
       ];
+
+      if (words.length > 1) {
+        // Multi-word: also match if each word appears in firstName/lastName combined
+        // e.g. "Yogesh Gupta" matches firstName=Yogesh, lastName=Gupta
+        const allWordsMatch = {
+          $and: words.map(w => {
+            const we = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            return {
+              $or: [
+                { firstName: { $regex: we, $options: 'i' } },
+                { lastName: { $regex: we, $options: 'i' } },
+                { spiritualName: { $regex: we, $options: 'i' } },
+              ]
+            };
+          })
+        };
+        filter.$or = [...fieldMatches, allWordsMatch];
+      } else {
+        filter.$or = fieldMatches;
+      }
     }
 
     if (gender) filter.gender = gender;

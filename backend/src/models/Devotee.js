@@ -125,7 +125,7 @@ devoteeSchema.index({ isECSDonor: 1 });
 devoteeSchema.index({ occupationType: 1 });
 devoteeSchema.index({ connectionSource: 1 });
 devoteeSchema.index({ isActive: 1 });
-devoteeSchema.index({ firstName: 'text', lastName: 'text', spiritualName: 'text', phone: 'text', email: 'text' });
+devoteeSchema.index({ firstName: 'text', lastName: 'text', spiritualName: 'text', phone: 'text', email: 'text', counselor: 'text', connectedDevotee: 'text', education: 'text', occupation: 'text' });
 
 devoteeSchema.virtual('fullName').get(function () {
   return `${this.firstName} ${this.lastName}`;
