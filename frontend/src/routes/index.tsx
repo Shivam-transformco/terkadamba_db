@@ -7,6 +7,7 @@ import DevoteesPage from '@/pages/DevoteesPage';
 import DevoteeDetailPage from '@/pages/DevoteeDetailPage';
 import AddDevoteePage from '@/pages/AddDevoteePage';
 import AIChatPage from '@/pages/AIChatPage';
+import EventsPage from '@/pages/EventsPage';
 import SettingsPage from '@/pages/SettingsPage';
 
 export const router = createBrowserRouter([
@@ -49,6 +50,10 @@ export const router = createBrowserRouter([
             <AddDevoteePage />
           </ProtectedRoute>
         ),
+      },
+      {
+        path: 'events',
+        element: <EventsPage />,
       },
       {
         path: 'ai-chat',

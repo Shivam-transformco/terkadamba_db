@@ -2,6 +2,7 @@ import { NavLink, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard,
   Users,
+  Cake,
   MessageSquare,
   Settings,
   ChevronLeft,
@@ -21,6 +22,7 @@ interface SidebarProps {
 const navItems = [
   { to: '/', icon: LayoutDashboard, label: 'Dashboard' },
   { to: '/devotees', icon: Users, label: 'Devotees' },
+  { to: '/events', icon: Cake, label: 'Birthdays & Events' },
   { to: '/ai-chat', icon: MessageSquare, label: 'AI Chat' },
 ];
 
