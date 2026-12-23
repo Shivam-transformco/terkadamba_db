@@ -8,11 +8,19 @@ interface ConnectionSourceChartProps {
   isLoading: boolean;
 }
 
-const COLORS = ['#6366f1', '#06b6d4', '#f97316', '#84cc16', '#a855f7', '#14b8a6'];
+const COLORS = ['oklch(0.6 0.16 265)', 'oklch(0.65 0.18 190)', 'oklch(0.7 0.14 50)', 'oklch(0.65 0.15 155)', 'oklch(0.6 0.2 330)', 'oklch(0.55 0.18 30)'];
+
+const tooltipStyle = {
+  backgroundColor: 'white',
+  border: '1px solid oklch(0.91 0.01 75)',
+  borderRadius: '10px',
+  boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
+  fontSize: '13px',
+};
 
 export default function ConnectionSourceChart({ data, isLoading }: ConnectionSourceChartProps) {
   if (isLoading) {
-    return <Card><CardContent className="p-6"><Skeleton className="h-72 w-full" /></CardContent></Card>;
+    return <Card className="border-0 shadow-sm"><CardContent className="p-6"><Skeleton className="h-72 w-full" /></CardContent></Card>;
   }
 
   const chartData = (data?.distribution || []).map((item) => ({
@@ -21,9 +29,9 @@ export default function ConnectionSourceChart({ data, isLoading }: ConnectionSou
   }));
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">Connection Source</CardTitle>
+    <Card className="border-0 shadow-sm hover:shadow-md transition-shadow duration-300">
+      <CardHeader className="pb-2">
+        <CardTitle className="text-base font-semibold">Connection Source</CardTitle>
       </CardHeader>
       <CardContent>
         <ResponsiveContainer width="100%" height={300}>
@@ -35,13 +43,15 @@ export default function ConnectionSourceChart({ data, isLoading }: ConnectionSou
               cx="50%"
               cy="50%"
               outerRadius={100}
+              strokeWidth={2}
+              stroke="white"
               label={(props: PieLabelRenderProps) => `${props.name ?? ''} ${(((props.percent as number) ?? 0) * 100).toFixed(0)}%`}
             >
               {chartData.map((_, index) => (
                 <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
               ))}
             </Pie>
-            <Tooltip />
+            <Tooltip contentStyle={tooltipStyle} />
             <Legend />
           </PieChart>
         </ResponsiveContainer>

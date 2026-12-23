@@ -10,28 +10,31 @@ interface ChantingChartProps {
 
 export default function ChantingChart({ data, isLoading }: ChantingChartProps) {
   if (isLoading) {
-    return <Card><CardContent className="p-6"><Skeleton className="h-72 w-full" /></CardContent></Card>;
+    return <Card className="border-0 shadow-sm"><CardContent className="p-6"><Skeleton className="h-72 w-full" /></CardContent></Card>;
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">Chanting Rounds Distribution</CardTitle>
+    <Card className="border-0 shadow-sm hover:shadow-md transition-shadow duration-300">
+      <CardHeader className="pb-2">
+        <CardTitle className="text-base font-semibold">Chanting Rounds Distribution</CardTitle>
       </CardHeader>
       <CardContent>
         <ResponsiveContainer width="100%" height={300}>
-          <BarChart data={data?.distribution || []}>
-            <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
-            <XAxis dataKey="range" className="text-xs" />
-            <YAxis className="text-xs" />
+          <BarChart data={data?.distribution || []} barCategoryGap="20%">
+            <CartesianGrid strokeDasharray="3 3" stroke="oklch(0.9 0.01 75)" />
+            <XAxis dataKey="range" tick={{ fontSize: 12, fill: 'oklch(0.5 0.02 60)' }} />
+            <YAxis tick={{ fontSize: 12, fill: 'oklch(0.5 0.02 60)' }} />
             <Tooltip
+              cursor={{ fill: 'oklch(0.95 0.01 75)' }}
               contentStyle={{
-                backgroundColor: 'hsl(var(--card))',
-                border: '1px solid hsl(var(--border))',
-                borderRadius: '8px',
+                backgroundColor: 'white',
+                border: '1px solid oklch(0.91 0.01 75)',
+                borderRadius: '10px',
+                boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
+                fontSize: '13px',
               }}
             />
-            <Bar dataKey="count" fill="#8b5cf6" radius={[4, 4, 0, 0]} name="Devotees" />
+            <Bar dataKey="count" fill="oklch(0.6 0.16 265)" radius={[6, 6, 0, 0]} name="Devotees" />
           </BarChart>
         </ResponsiveContainer>
       </CardContent>

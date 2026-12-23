@@ -1,6 +1,8 @@
+import { useEffect, useRef, useState } from 'react';
 import { Users, UserCheck, Heart, IndianRupee } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
+import { motion } from 'framer-motion';
 import type { OverviewData } from '@/api/analytics.api';
 
 interface OverviewCardsProps {
@@ -8,40 +10,120 @@ interface OverviewCardsProps {
   isLoading: boolean;
 }
 
+function AnimatedNumber({ value, prefix = '', suffix = '' }: { value: number; prefix?: string; suffix?: string }) {
+  const [display, setDisplay] = useState(0);
+  const ref = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (value === 0) { setDisplay(0); return; }
+    const duration = 1200;
+    const start = performance.now();
+    const from = 0;
+
+    const tick = (now: number) => {
+      const t = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - t, 3);
+      setDisplay(Math.round(from + (value - from) * eased));
+      if (t < 1) ref.current = requestAnimationFrame(tick);
+    };
+    ref.current = requestAnimationFrame(tick);
+    return () => { if (ref.current) cancelAnimationFrame(ref.current); };
+  }, [value]);
+
+  return <>{prefix}{display.toLocaleString('en-IN')}{suffix}</>;
+}
+
 const cards = [
-  { key: 'active' as const, title: 'Active Devotees', icon: Users, color: 'text-blue-600' },
-  { key: 'ecsDonors' as const, title: 'ECS Donors', icon: Heart, color: 'text-rose-600' },
-  { key: 'totalDonationAmount' as const, title: 'Total Donations/mo', icon: IndianRupee, color: 'text-emerald-600' },
-  { key: 'married' as const, title: 'Married', icon: UserCheck, color: 'text-purple-600' },
+  {
+    key: 'active' as const,
+    title: 'Active Devotees',
+    icon: Users,
+    gradient: 'from-blue-500 to-blue-600',
+    bgGlow: 'bg-blue-500/10',
+    iconBg: 'bg-blue-500/20',
+    iconColor: 'text-blue-600',
+  },
+  {
+    key: 'ecsDonors' as const,
+    title: 'ECS Donors',
+    icon: Heart,
+    gradient: 'from-rose-500 to-pink-600',
+    bgGlow: 'bg-rose-500/10',
+    iconBg: 'bg-rose-500/20',
+    iconColor: 'text-rose-600',
+  },
+  {
+    key: 'totalDonationAmount' as const,
+    title: 'Total Donations/mo',
+    icon: IndianRupee,
+    gradient: 'from-emerald-500 to-teal-600',
+    bgGlow: 'bg-emerald-500/10',
+    iconBg: 'bg-emerald-500/20',
+    iconColor: 'text-emerald-600',
+  },
+  {
+    key: 'married' as const,
+    title: 'Married',
+    icon: UserCheck,
+    gradient: 'from-violet-500 to-purple-600',
+    bgGlow: 'bg-violet-500/10',
+    iconBg: 'bg-violet-500/20',
+    iconColor: 'text-violet-600',
+  },
 ];
+
+const container = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.08 } },
+};
+
+const item = {
+  hidden: { opacity: 0, y: 20, scale: 0.95 },
+  show: { opacity: 1, y: 0, scale: 1, transition: { type: 'spring' as const, stiffness: 300, damping: 24 } },
+};
 
 export default function OverviewCards({ data, isLoading }: OverviewCardsProps) {
   return (
-    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+    <motion.div
+      className="grid gap-4 md:grid-cols-2 lg:grid-cols-4"
+      variants={container}
+      initial="hidden"
+      animate="show"
+    >
       {cards.map((card) => {
         const Icon = card.icon;
+        const value = data?.[card.key] || 0;
         return (
-          <Card key={card.key}>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">
-                {card.title}
-              </CardTitle>
-              <Icon className={`h-4 w-4 ${card.color}`} />
-            </CardHeader>
-            <CardContent>
-              {isLoading ? (
-                <Skeleton className="h-8 w-24" />
-              ) : (
-                <div className="text-2xl font-bold">
-                  {card.key === 'totalDonationAmount'
-                    ? `₹${(data?.[card.key] || 0).toLocaleString('en-IN')}`
-                    : (data?.[card.key] || 0).toLocaleString()}
-                </div>
-              )}
-            </CardContent>
-          </Card>
+          <motion.div key={card.key} variants={item}>
+            <Card className="group relative overflow-hidden border-0 shadow-sm hover:shadow-md transition-shadow duration-300">
+              <div className={`absolute top-0 right-0 h-32 w-32 -translate-y-8 translate-x-8 rounded-full ${card.bgGlow} blur-2xl transition-all duration-500 group-hover:scale-150`} />
+              <CardContent className="relative p-5">
+                {isLoading ? (
+                  <div className="space-y-3">
+                    <Skeleton className="h-4 w-24" />
+                    <Skeleton className="h-9 w-32" />
+                  </div>
+                ) : (
+                  <>
+                    <div className="flex items-center justify-between mb-3">
+                      <p className="text-sm font-medium text-muted-foreground">{card.title}</p>
+                      <div className={`flex h-9 w-9 items-center justify-center rounded-lg ${card.iconBg}`}>
+                        <Icon className={`h-4.5 w-4.5 ${card.iconColor}`} />
+                      </div>
+                    </div>
+                    <div className="text-3xl font-bold tracking-tight">
+                      {card.key === 'totalDonationAmount'
+                        ? <AnimatedNumber value={value} prefix="₹" />
+                        : <AnimatedNumber value={value} />
+                      }
+                    </div>
+                  </>
+                )}
+              </CardContent>
+            </Card>
+          </motion.div>
         );
       })}
-    </div>
+    </motion.div>
   );
 }
