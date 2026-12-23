@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import Header from './Header';
+import AIChatWidget from '@/components/ai/AIChatWidget';
 import { cn } from '@/lib/utils';
 import { Sheet, SheetContent } from '@/components/ui/sheet';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -48,6 +49,9 @@ export default function MainLayout() {
           </AnimatePresence>
         </main>
       </div>
+
+      {/* Floating AI Chat Widget */}
+      <AIChatWidget />
     </div>
   );
 }
