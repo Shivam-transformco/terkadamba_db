@@ -48,6 +48,7 @@ const formSchema = z.object({
   chantingRounds: z.coerce.number().min(0).max(192).optional().default(0),
   initiationStatus: z.string().optional().default('Not Initiated'),
   counselor: z.string().optional().default(''),
+  connectedDevotee: z.string().optional().default(''),
   isMarried: z.boolean().optional().default(false),
   anniversary: z.string().optional().default(''),
   isECSDonor: z.boolean().optional().default(false),
@@ -110,6 +111,7 @@ export default function DevoteeForm({ initialData, onSubmit, isLoading, mode }: 
       chantingRounds: initialData?.chantingRounds || 0,
       initiationStatus: initialData?.initiationStatus || 'Not Initiated',
       counselor: initialData?.counselor || '',
+      connectedDevotee: initialData?.connectedDevotee || '',
       isMarried: initialData?.isMarried || false,
       anniversary: initialData?.anniversary ? new Date(initialData.anniversary).toISOString().split('T')[0] : '',
       isECSDonor: initialData?.isECSDonor || false,
@@ -324,6 +326,10 @@ export default function DevoteeForm({ initialData, onSubmit, isLoading, mode }: 
           <div className="space-y-2">
             <Label>Counselor</Label>
             <Input {...register('counselor')} placeholder="Counselor name" />
+          </div>
+          <div className="space-y-2 sm:col-span-2">
+            <Label>Connected Devotee</Label>
+            <Input {...register('connectedDevotee')} placeholder="Devotee name you are connected with" />
           </div>
         </CardContent>
       </Card>

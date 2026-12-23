@@ -36,6 +36,7 @@ export const createDevoteeSchema = z.object({
   chantingRounds: z.coerce.number().min(0).max(192).optional().default(0),
   initiationStatus: z.enum(['Not Initiated', 'Aspiring', 'First Initiation', 'Second Initiation', '']).optional().default('Not Initiated'),
   counselor: z.string().optional().default(''),
+  connectedDevotee: z.string().optional().default(''),
 
   isMarried: z.boolean().optional().default(false),
   anniversary: z.string().optional().nullable().or(z.literal('')),

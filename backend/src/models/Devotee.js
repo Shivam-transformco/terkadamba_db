@@ -78,6 +78,7 @@ const devoteeSchema = new mongoose.Schema(
       default: 'Not Initiated',
     },
     counselor: { type: String, trim: true, default: '' },
+    connectedDevotee: { type: String, trim: true, default: '' },
 
     // Personal
     isMarried: { type: Boolean, default: false },

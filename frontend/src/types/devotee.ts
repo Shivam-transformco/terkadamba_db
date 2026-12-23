@@ -36,6 +36,7 @@ export interface Devotee {
   chantingRounds: number;
   initiationStatus: string;
   counselor: string;
+  connectedDevotee: string;
 
   isMarried: boolean;
   anniversary: string | null;
