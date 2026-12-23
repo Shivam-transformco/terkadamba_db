@@ -15,8 +15,8 @@ export const createDevoteeSchema = z.object({
   phone: z.string().min(10, 'Phone number must be at least 10 digits').trim(),
   alternatePhone: z.string().optional().default(''),
   email: z.string().email('Invalid email').optional().or(z.literal('')),
-  dateOfBirth: z.string().optional().nullable(),
-  gender: z.enum(['Male', 'Female', 'Other']).optional(),
+  dateOfBirth: z.string().optional().nullable().or(z.literal('')),
+  gender: z.enum(['Male', 'Female', 'Other', '']).optional().default(''),
 
   permanentAddress: addressSchema,
   currentAddress: addressSchema,
@@ -27,7 +27,7 @@ export const createDevoteeSchema = z.object({
   currentOrganization: z.string().optional().default(''),
   designation: z.string().optional().default(''),
 
-  connectedSince: z.string().optional().nullable(),
+  connectedSince: z.string().optional().nullable().or(z.literal('')),
   connectionSource: z.enum(['IITD', 'Other College', 'Area Devotee', 'Online', 'Referral', 'Other', '']).optional().default(''),
   collegeName: z.string().optional().default(''),
   isAlumni: z.boolean().optional().default(false),
@@ -38,7 +38,7 @@ export const createDevoteeSchema = z.object({
   counselor: z.string().optional().default(''),
 
   isMarried: z.boolean().optional().default(false),
-  anniversary: z.string().optional().nullable(),
+  anniversary: z.string().optional().nullable().or(z.literal('')),
 
   isECSDonor: z.boolean().optional().default(false),
   ecsAmount: z.coerce.number().min(0).optional().default(0),
