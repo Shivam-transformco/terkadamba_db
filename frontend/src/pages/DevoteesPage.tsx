@@ -24,14 +24,17 @@ export default function DevoteesPage() {
   const [limit, setLimit] = useState(10);
   const [searchInput, setSearchInput] = useState('');
   const [search, setSearch] = useState('');
+  const [addressInput, setAddressInput] = useState('');
+  const [addressSearch, setAddressSearch] = useState('');
   const [importOpen, setImportOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<Devotee | null>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const addrDebounceRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  const { data, isLoading } = useDevotees({ page, limit, search });
+  const { data, isLoading } = useDevotees({ page, limit, search, addressSearch });
   const deleteMutation = useDeleteDevotee();
 
-  // Debounce search - wait 350ms after user stops typing
+  // Debounce name search
   useEffect(() => {
     debounceRef.current = setTimeout(() => {
       setSearch(searchInput);
@@ -40,8 +43,21 @@ export default function DevoteesPage() {
     return () => clearTimeout(debounceRef.current);
   }, [searchInput]);
 
+  // Debounce address search
+  useEffect(() => {
+    addrDebounceRef.current = setTimeout(() => {
+      setAddressSearch(addressInput);
+      setPage(1);
+    }, 350);
+    return () => clearTimeout(addrDebounceRef.current);
+  }, [addressInput]);
+
   const handleSearchChange = useCallback((value: string) => {
     setSearchInput(value);
+  }, []);
+
+  const handleAddressSearchChange = useCallback((value: string) => {
+    setAddressInput(value);
   }, []);
 
   const handleExport = async () => {
@@ -83,7 +99,9 @@ export default function DevoteesPage() {
         isLoading={isLoading}
         pagination={data?.pagination || { page: 1, limit: 10, total: 0, totalPages: 0 }}
         search={searchInput}
+        addressSearch={addressInput}
         onSearchChange={handleSearchChange}
+        onAddressSearchChange={handleAddressSearchChange}
         onPageChange={setPage}
         onPageSizeChange={(size) => { setLimit(size); setPage(1); }}
         onView={(d) => navigate(`/devotees/${d._id}`)}

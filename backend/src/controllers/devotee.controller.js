@@ -12,6 +12,7 @@ export const getDevotees = async (req, res, next) => {
       page = 1,
       limit = 10,
       search = '',
+      addressSearch = '',
       sortBy = 'createdAt',
       sortOrder = 'desc',
       gender,
@@ -50,8 +51,6 @@ export const getDevotees = async (req, res, next) => {
         { education: { $regex: escaped, $options: 'i' } },
         { occupation: { $regex: escaped, $options: 'i' } },
         { tags: { $regex: escaped, $options: 'i' } },
-        { 'currentAddress.street': { $regex: escaped, $options: 'i' } },
-        { 'currentAddress.city': { $regex: escaped, $options: 'i' } },
       ];
 
       if (words.length > 1) {
@@ -75,6 +74,28 @@ export const getDevotees = async (req, res, next) => {
       }
     }
 
+    if (addressSearch) {
+      const addrTrimmed = addressSearch.trim();
+      const addrEscaped = addrTrimmed.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const addrConditions = [
+        { 'currentAddress.street': { $regex: addrEscaped, $options: 'i' } },
+        { 'currentAddress.city': { $regex: addrEscaped, $options: 'i' } },
+        { 'currentAddress.state': { $regex: addrEscaped, $options: 'i' } },
+        { 'currentAddress.pincode': { $regex: addrEscaped, $options: 'i' } },
+        { 'permanentAddress.street': { $regex: addrEscaped, $options: 'i' } },
+        { 'permanentAddress.city': { $regex: addrEscaped, $options: 'i' } },
+        { 'permanentAddress.state': { $regex: addrEscaped, $options: 'i' } },
+        { 'permanentAddress.pincode': { $regex: addrEscaped, $options: 'i' } },
+      ];
+      // If main search already set filter.$or, combine with $and
+      if (filter.$or) {
+        filter.$and = [{ $or: filter.$or }, { $or: addrConditions }];
+        delete filter.$or;
+      } else {
+        filter.$or = addrConditions;
+      }
+    }
+
     if (gender) filter.gender = gender;
     if (occupationType) filter.occupationType = occupationType;
     if (connectionSource) filter.connectionSource = connectionSource;
@@ -83,7 +104,7 @@ export const getDevotees = async (req, res, next) => {
     if (isMarried !== undefined) filter.isMarried = isMarried === 'true';
     if (isActive !== undefined) filter.isActive = isActive === 'true';
     else filter.isActive = true; // Default: only active
-    if (city) filter['currentAddress.city'] = { $regex: city, $options: 'i' };
+    if (city && !addressSearch) filter['currentAddress.city'] = { $regex: city, $options: 'i' };
 
     if (chantingRoundsMin || chantingRoundsMax) {
       filter.chantingRounds = {};

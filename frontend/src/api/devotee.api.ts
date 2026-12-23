@@ -6,6 +6,7 @@ export interface DevoteeQueryParams {
   page?: number;
   limit?: number;
   search?: string;
+  addressSearch?: string;
   sortBy?: string;
   sortOrder?: 'asc' | 'desc';
   gender?: string;

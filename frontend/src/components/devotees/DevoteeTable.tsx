@@ -22,7 +22,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Search, SlidersHorizontal, ChevronLeft, ChevronRight, Download, Upload, Plus, Users } from 'lucide-react';
+import { Search, MapPin, SlidersHorizontal, ChevronLeft, ChevronRight, Download, Upload, Plus, Users } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -36,7 +36,9 @@ interface DevoteeTableProps {
     totalPages: number;
   };
   search: string;
+  addressSearch: string;
   onSearchChange: (value: string) => void;
+  onAddressSearchChange: (value: string) => void;
   onPageChange: (page: number) => void;
   onPageSizeChange: (size: number) => void;
   onView: (devotee: Devotee) => void;
@@ -53,6 +55,8 @@ export default function DevoteeTable({
   pagination,
   search,
   onSearchChange,
+  addressSearch,
+  onAddressSearchChange,
   onPageChange,
   onPageSizeChange,
   onView,
@@ -95,14 +99,25 @@ export default function DevoteeTable({
     <div className="space-y-4">
       {/* Toolbar */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative flex-1 max-w-sm">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            placeholder="Search by name, phone, email..."
-            value={search}
-            onChange={(e) => onSearchChange(e.target.value)}
-            className="pl-10 border-0 bg-card shadow-sm focus-visible:ring-1 focus-visible:ring-primary/30"
-          />
+        <div className="flex flex-col sm:flex-row gap-2 flex-1 max-w-lg">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              placeholder="Search name, phone, email..."
+              value={search}
+              onChange={(e) => onSearchChange(e.target.value)}
+              className="pl-10 border-0 bg-card shadow-sm focus-visible:ring-1 focus-visible:ring-primary/30"
+            />
+          </div>
+          <div className="relative flex-1 sm:max-w-[200px]">
+            <MapPin className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              placeholder="Search address, city, state..."
+              value={addressSearch}
+              onChange={(e) => onAddressSearchChange(e.target.value)}
+              className="pl-10 border-0 bg-card shadow-sm focus-visible:ring-1 focus-visible:ring-primary/30"
+            />
+          </div>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           <DropdownMenu>
