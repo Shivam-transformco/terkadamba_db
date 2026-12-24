@@ -1,6 +1,7 @@
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, Legend, type PieLabelRenderProps } from 'recharts';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
+import { spotlight } from '@/components/marlow/spotlight';
 import type { ConnectionData } from '@/api/analytics.api';
 
 interface ConnectionSourceChartProps {
@@ -8,19 +9,19 @@ interface ConnectionSourceChartProps {
   isLoading: boolean;
 }
 
-const COLORS = ['oklch(0.6 0.16 265)', 'oklch(0.65 0.18 190)', 'oklch(0.7 0.14 50)', 'oklch(0.65 0.15 155)', 'oklch(0.6 0.2 330)', 'oklch(0.55 0.18 30)'];
+const COLORS = ['#2c3a8c', '#5fbfa9', '#f7c948', '#34d058', '#ec7f9b', '#f29a38'];
 
 const tooltipStyle = {
-  backgroundColor: 'white',
-  border: '1px solid oklch(0.91 0.01 75)',
-  borderRadius: '10px',
-  boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
+  backgroundColor: '#fbf8f3',
+  border: '1px solid #e3ddd2',
+  borderRadius: '14px',
+  boxShadow: '0 8px 24px rgba(18,19,22,0.12)',
   fontSize: '13px',
 };
 
 export default function ConnectionSourceChart({ data, isLoading }: ConnectionSourceChartProps) {
   if (isLoading) {
-    return <Card className="border-0 shadow-sm"><CardContent className="p-6"><Skeleton className="h-72 w-full" /></CardContent></Card>;
+    return <Card className="border-0 rounded-[26px] bg-white/85 backdrop-blur"><CardContent className="p-6"><Skeleton className="h-72 w-full bg-line" /></CardContent></Card>;
   }
 
   const chartData = (data?.distribution || []).map((item) => ({
@@ -29,7 +30,7 @@ export default function ConnectionSourceChart({ data, isLoading }: ConnectionSou
   }));
 
   return (
-    <Card className="border-0 shadow-sm hover:shadow-md transition-shadow duration-300">
+    <Card className="spot relative border-0 rounded-[26px] bg-white/85 shadow-[0_1px_0_rgba(255,255,255,.9)_inset] backdrop-blur" onPointerMove={spotlight}>
       <CardHeader className="pb-2">
         <CardTitle className="text-base font-semibold">Connection Source</CardTitle>
       </CardHeader>
@@ -44,7 +45,7 @@ export default function ConnectionSourceChart({ data, isLoading }: ConnectionSou
               cy="50%"
               outerRadius={100}
               strokeWidth={2}
-              stroke="white"
+              stroke="#fbf8f3"
               label={(props: PieLabelRenderProps) => `${props.name ?? ''} ${(((props.percent as number) ?? 0) * 100).toFixed(0)}%`}
             >
               {chartData.map((_, index) => (

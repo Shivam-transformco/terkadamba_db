@@ -8,13 +8,15 @@ interface DonationChartProps {
   isLoading: boolean;
 }
 
-const COLORS = ['oklch(0.55 0.18 30)', 'oklch(0.65 0.15 155)', 'oklch(0.75 0.15 85)', 'oklch(0.6 0.2 330)', 'oklch(0.6 0.16 265)'];
+import { spotlight } from '@/components/marlow/spotlight';
+
+const COLORS = ['#2c3a8c', '#34d058', '#f7c948', '#e2553c', '#f29a38'];
 
 const tooltipStyle = {
-  backgroundColor: 'white',
-  border: '1px solid oklch(0.91 0.01 75)',
-  borderRadius: '10px',
-  boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
+  backgroundColor: '#fbf8f3',
+  border: '1px solid #e3ddd2',
+  borderRadius: '14px',
+  boxShadow: '0 8px 24px rgba(18,19,22,0.12)',
   fontSize: '13px',
 };
 
@@ -30,24 +32,24 @@ export default function DonationChart({ data, isLoading }: DonationChartProps) {
 
   return (
     <div className="grid gap-6 md:grid-cols-2">
-      <Card className="border-0 shadow-sm hover:shadow-md transition-shadow duration-300">
+      <Card className="spot relative border-0 rounded-[26px] bg-white/85 shadow-[0_1px_0_rgba(255,255,255,.9)_inset] backdrop-blur" onPointerMove={spotlight}>
         <CardHeader className="pb-2">
           <CardTitle className="text-base font-semibold">Donations by Frequency</CardTitle>
         </CardHeader>
         <CardContent>
           <ResponsiveContainer width="100%" height={280}>
             <BarChart data={data?.byFrequency || []} barCategoryGap="20%">
-              <CartesianGrid strokeDasharray="3 3" stroke="oklch(0.9 0.01 75)" />
-              <XAxis dataKey="frequency" tick={{ fontSize: 12, fill: 'oklch(0.5 0.02 60)' }} />
-              <YAxis tick={{ fontSize: 12, fill: 'oklch(0.5 0.02 60)' }} />
-              <Tooltip cursor={{ fill: 'oklch(0.95 0.01 75)' }} contentStyle={tooltipStyle} />
-              <Bar dataKey="totalAmount" fill="oklch(0.55 0.18 30)" radius={[6, 6, 0, 0]} name="Amount (₹)" />
+              <CartesianGrid strokeDasharray="3 3" stroke="#e3ddd2" />
+              <XAxis dataKey="frequency" tick={{ fontSize: 12, fill: '#55575e' }} />
+              <YAxis tick={{ fontSize: 12, fill: '#55575e' }} />
+              <Tooltip cursor={{ fill: '#ede7dd' }} contentStyle={tooltipStyle} />
+              <Bar dataKey="totalAmount" fill="#2c3a8c" radius={[6, 6, 0, 0]} name="Amount (₹)" />
             </BarChart>
           </ResponsiveContainer>
         </CardContent>
       </Card>
 
-      <Card className="border-0 shadow-sm hover:shadow-md transition-shadow duration-300">
+      <Card className="spot relative border-0 rounded-[26px] bg-white/85 shadow-[0_1px_0_rgba(255,255,255,.9)_inset] backdrop-blur" onPointerMove={spotlight}>
         <CardHeader className="pb-2">
           <CardTitle className="text-base font-semibold">Donor vs Non-Donor</CardTitle>
         </CardHeader>

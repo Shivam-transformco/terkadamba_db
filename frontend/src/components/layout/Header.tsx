@@ -1,7 +1,6 @@
 import { useNavigate } from 'react-router-dom';
-import { LogOut, User, Menu } from 'lucide-react';
+import { LogOut, User, Menu, Search, Bell } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
-import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,8 +9,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Badge } from '@/components/ui/badge';
 
 interface HeaderProps {
   onMenuClick: () => void;
@@ -34,45 +31,62 @@ export default function Header({ onMenuClick }: HeaderProps) {
     .slice(0, 2) || 'U';
 
   return (
-    <header className="sticky top-0 z-20 flex h-14 sm:h-16 items-center justify-between border-b border-border/50 bg-background/80 backdrop-blur-md px-3 sm:px-6">
-      <div className="flex items-center gap-4">
-        <Button variant="ghost" size="icon" className="lg:hidden" onClick={onMenuClick}>
-          <Menu className="h-5 w-5" />
-        </Button>
-        <div>
-          <h2 className="text-base sm:text-lg font-semibold">Hare Krishna!</h2>
-        </div>
+    <header className="flex items-center gap-3 px-4 pt-5 md:px-8 md:pt-7">
+      <button
+        onClick={onMenuClick}
+        className="grid size-10 place-items-center rounded-full bg-white/70 text-ink lg:hidden"
+        aria-label="Open menu"
+      >
+        <Menu className="size-5" />
+      </button>
+
+      {/* Search bar placeholder */}
+      <div className="flex h-11 w-full max-w-[400px] items-center gap-3 rounded-full bg-white/75 px-4 text-[14px] text-ink-3 shadow-[0_1px_0_rgba(255,255,255,.8)_inset] backdrop-blur">
+        <Search className="size-[17px]" />
+        <span className="hidden sm:inline">Hare Krishna!</span>
+        <span className="sm:hidden">Search...</span>
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="ml-auto flex items-center gap-3">
+        {/* Live time */}
+        <span className="hidden items-center gap-2 rounded-full bg-white/60 px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-2 backdrop-blur xl:flex">
+          <span className="pulse size-1.5 rounded-full bg-go text-go" />
+          ISKCON Jia Sarai
+        </span>
+
+        {/* Notifications */}
+        <button
+          className="relative grid size-11 place-items-center rounded-full bg-white/75 text-ink-2 backdrop-blur transition hover:bg-white hover:text-ink"
+          aria-label="Notifications"
+        >
+          <Bell className="size-[18px]" />
+        </button>
+
+        {/* User dropdown */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="flex items-center gap-2 px-2 hover:bg-accent/50">
-              <Avatar className="h-8 w-8">
-                <AvatarFallback className="bg-primary/10 text-primary text-xs font-semibold">
-                  {initials}
-                </AvatarFallback>
-              </Avatar>
-              <div className="hidden text-left sm:block">
-                <p className="text-sm font-medium leading-none">{user?.name}</p>
-                <Badge variant="secondary" className="mt-1 text-[10px] px-1.5 py-0">
-                  {user?.role}
-                </Badge>
+            <button className="flex items-center gap-2.5 rounded-full px-1 py-1 transition hover:bg-white/50">
+              <div className="hidden text-right leading-tight sm:block">
+                <div className="text-[13px] font-semibold text-ink">{user?.name}</div>
+                <div className="text-[11px] text-ink-3 capitalize">{user?.role}</div>
               </div>
-            </Button>
+              <span className="grid size-10 place-items-center rounded-full bg-indigo text-[13px] font-semibold text-white ring-2 ring-lime ring-offset-2 ring-offset-page">
+                {initials}
+              </span>
+            </button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-56">
-            <DropdownMenuLabel>
-              <p className="text-sm font-medium">{user?.name}</p>
-              <p className="text-xs text-muted-foreground">{user?.email}</p>
+          <DropdownMenuContent align="end" className="w-56 rounded-2xl border-line bg-cream p-1.5 shadow-[0_20px_40px_-18px_rgba(18,19,22,.35)]">
+            <DropdownMenuLabel className="px-3 py-2">
+              <p className="text-sm font-semibold">{user?.name}</p>
+              <p className="text-xs text-ink-3">{user?.email}</p>
             </DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => navigate('/settings')}>
+            <DropdownMenuSeparator className="bg-line" />
+            <DropdownMenuItem onClick={() => navigate('/settings')} className="rounded-xl px-3 py-2 hover:bg-page">
               <User className="mr-2 h-4 w-4" />
               Settings
             </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={handleLogout} className="text-destructive focus:text-destructive">
+            <DropdownMenuSeparator className="bg-line" />
+            <DropdownMenuItem onClick={handleLogout} className="rounded-xl px-3 py-2 text-alert hover:bg-alert-soft focus:text-alert">
               <LogOut className="mr-2 h-4 w-4" />
               Logout
             </DropdownMenuItem>
