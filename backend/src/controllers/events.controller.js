@@ -2,6 +2,8 @@ import Devotee from '../models/Devotee.js';
 import { successResponse } from '../utils/apiResponse.js';
 
 // Helper: get devotees whose birthday/anniversary falls within a date range (month+day matching)
+const IST = 'Asia/Kolkata';
+
 function buildDateRangeAggregation(field, startDate, endDate) {
   const start = new Date(startDate);
   const end = new Date(endDate);
@@ -15,8 +17,8 @@ function buildDateRangeAggregation(field, startDate, endDate) {
     { $match: { [field]: { $exists: true, $ne: null }, isActive: true } },
     {
       $addFields: {
-        _month: { $month: `$${field}` },
-        _day: { $dayOfMonth: `$${field}` },
+        _month: { $month: { date: `$${field}`, timezone: IST } },
+        _day: { $dayOfMonth: { date: `$${field}`, timezone: IST } },
       },
     },
   ];
@@ -83,8 +85,8 @@ function buildExactDateAggregation(field, month, day) {
     { $match: { [field]: { $exists: true, $ne: null }, isActive: true } },
     {
       $addFields: {
-        _month: { $month: `$${field}` },
-        _day: { $dayOfMonth: `$${field}` },
+        _month: { $month: { date: `$${field}`, timezone: IST } },
+        _day: { $dayOfMonth: { date: `$${field}`, timezone: IST } },
       },
     },
     { $match: { _month: month, _day: day } },
@@ -99,13 +101,15 @@ function buildExactDateAggregation(field, month, day) {
 }
 
 // Helper: get current date in IST (UTC+5:30)
+// Returns a Date where getMonth()+1 and getDate() give the IST calendar day.
 function getISTDate() {
   const now = new Date();
-  // Shift to IST: UTC + 5h 30m
-  const istOffset = 5.5 * 60 * 60 * 1000;
-  const ist = new Date(now.getTime() + istOffset);
-  // Return a date object set to midnight IST (as UTC for aggregation purposes)
-  return new Date(ist.getUTCFullYear(), ist.getUTCMonth(), ist.getUTCDate());
+  // Convert to IST string and parse back to get IST calendar values
+  const istStr = now.toLocaleString('en-US', { timeZone: 'Asia/Kolkata' });
+  const ist = new Date(istStr);
+  // Zero out the time
+  ist.setHours(0, 0, 0, 0);
+  return ist;
 }
 
 // GET /api/events/upcoming?period=tomorrow|week|month
@@ -221,7 +225,7 @@ export const getMonthlySummary = async (req, res, next) => {
     const [birthdays, anniversaries] = await Promise.all([
       Devotee.aggregate([
         { $match: { dateOfBirth: { $exists: true, $ne: null }, isActive: true } },
-        { $addFields: { _month: { $month: '$dateOfBirth' }, _day: { $dayOfMonth: '$dateOfBirth' } } },
+        { $addFields: { _month: { $month: { date: '$dateOfBirth', timezone: IST } }, _day: { $dayOfMonth: { date: '$dateOfBirth', timezone: IST } } } },
         { $match: { _month: targetMonth } },
         {
           $project: {
@@ -233,7 +237,7 @@ export const getMonthlySummary = async (req, res, next) => {
       ]),
       Devotee.aggregate([
         { $match: { anniversary: { $exists: true, $ne: null }, isActive: true } },
-        { $addFields: { _month: { $month: '$anniversary' }, _day: { $dayOfMonth: '$anniversary' } } },
+        { $addFields: { _month: { $month: { date: '$anniversary', timezone: IST } }, _day: { $dayOfMonth: { date: '$anniversary', timezone: IST } } } },
         { $match: { _month: targetMonth } },
         {
           $project: {
