@@ -51,22 +51,14 @@ export default function Sidebar({ collapsed, onToggle, onNavigate }: SidebarProp
       <div className={cn('flex items-center px-5 pt-7 pb-2', collapsed && 'justify-center px-2 pt-5')}>
         {!collapsed ? (
           <div className="flex items-center gap-3">
-            <div className="grid size-10 shrink-0 place-items-center rounded-[11px] bg-indigo">
-              <svg viewBox="0 0 36 36" className="size-7" aria-hidden>
-                <text x="4" y="27" fill="#f7c948" fontSize="26" fontWeight="700" fontFamily="serif">ॐ</text>
-              </svg>
-            </div>
+            <img src="/logo.png" alt="ISKCON" className="size-10 shrink-0 rounded-[11px] object-contain bg-white/10" />
             <div>
               <h1 className="text-[17px] font-bold tracking-[-0.03em] text-white">Terkadamba</h1>
               <p className="text-[11px] text-white/40">BACE Database</p>
             </div>
           </div>
         ) : (
-          <div className="grid size-9 place-items-center rounded-[11px] bg-indigo">
-            <svg viewBox="0 0 36 36" className="size-6" aria-hidden>
-              <text x="4" y="27" fill="#f7c948" fontSize="26" fontWeight="700" fontFamily="serif">ॐ</text>
-            </svg>
-          </div>
+          <img src="/logo.png" alt="ISKCON" className="size-9 shrink-0 rounded-[11px] object-contain bg-white/10" />
         )}
       </div>
 

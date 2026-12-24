@@ -49,17 +49,14 @@ export default function LoginForm() {
       >
         <Card className="spot relative border-0 rounded-[26px] bg-white/85 shadow-[0_30px_60px_-24px_rgba(20,23,43,.25)] backdrop-blur">
           <CardHeader className="text-center pb-2 pt-8">
-            <motion.div
-              className="mx-auto mb-4 grid size-20 place-items-center rounded-[22px] shadow-[0_18px_40px_-24px_rgba(60,40,20,.45)]"
-              style={{ backgroundImage: 'linear-gradient(160deg,#23307a 0%,#34479f 45%,#5b6fc4 100%)' }}
+            <motion.img
+              src="/logo.png"
+              alt="ISKCON"
+              className="mx-auto mb-4 size-20 rounded-[22px] object-contain"
               initial={{ scale: 0.8, opacity: 0, rotate: -10 }}
               animate={{ scale: 1, opacity: 1, rotate: 0 }}
               transition={{ delay: 0.2, type: 'spring', stiffness: 300, damping: 20 }}
-            >
-              <svg viewBox="0 0 36 36" className="size-12" aria-hidden>
-                <text x="2" y="29" fill="#f7c948" fontSize="30" fontWeight="700" fontFamily="serif">ॐ</text>
-              </svg>
-            </motion.div>
+            />
             <CardTitle className="text-[26px] font-bold tracking-[-0.03em] text-ink">Terkadamba BACE</CardTitle>
             <CardDescription className="text-ink-3">Sign in to the Devotee Database</CardDescription>
           </CardHeader>

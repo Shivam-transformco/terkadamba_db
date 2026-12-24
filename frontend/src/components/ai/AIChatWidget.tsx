@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Bot, Send, User, Loader2, X, Minus } from 'lucide-react';
+import { Bot, Send, User, Loader2, X, Minus, Sparkles } from 'lucide-react';
 import { aiQueryApi } from '@/api/ai.api';
 import type { AIChatMessage } from '@/types/api';
 import { toast } from 'sonner';
@@ -91,9 +91,9 @@ export default function AIChatWidget() {
             className="fixed bottom-20 right-4 sm:right-6 z-50 w-[calc(100vw-2rem)] sm:w-[400px] max-h-[70vh] flex flex-col rounded-2xl border-0 bg-card shadow-2xl overflow-hidden"
           >
             {/* Header */}
-            <div className="flex items-center justify-between px-4 py-3 bg-primary text-primary-foreground">
+            <div className="flex items-center justify-between px-4 py-3 bg-[#14172b] text-white rounded-t-2xl">
               <div className="flex items-center gap-2">
-                <Bot className="h-5 w-5" />
+                <Sparkles className="h-4 w-4 text-lime" />
                 <span className="font-semibold text-sm">AI Assistant</span>
               </div>
               <div className="flex items-center gap-1">
@@ -198,8 +198,8 @@ export default function AIChatWidget() {
       {/* Floating button */}
       <motion.button
         onClick={() => setIsOpen(!isOpen)}
-        className="fixed bottom-5 right-4 sm:right-6 z-50 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg hover:shadow-xl transition-shadow"
-        whileHover={{ scale: 1.05 }}
+        className="fixed bottom-5 right-4 sm:right-6 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-indigo text-white shadow-[0_12px_28px_-8px_rgba(44,58,140,.7)] hover:shadow-[0_16px_36px_-8px_rgba(44,58,140,.8)] transition-shadow"
+        whileHover={{ scale: 1.08 }}
         whileTap={{ scale: 0.95 }}
         aria-label="AI Chat"
       >
@@ -209,13 +209,13 @@ export default function AIChatWidget() {
               <X className="h-5 w-5" />
             </motion.div>
           ) : (
-            <motion.div key="bot" initial={{ rotate: 90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: -90, opacity: 0 }} transition={{ duration: 0.15 }}>
-              <Bot className="h-5 w-5" />
+            <motion.div key="sparkles" initial={{ rotate: 90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: -90, opacity: 0 }} transition={{ duration: 0.15 }}>
+              <Sparkles className="h-5 w-5" />
             </motion.div>
           )}
         </AnimatePresence>
         {hasUnread && !isOpen && (
-          <span className="absolute -top-0.5 -right-0.5 h-3 w-3 rounded-full bg-pink-500 border-2 border-card" />
+          <span className="absolute -top-0.5 -right-0.5 h-3.5 w-3.5 rounded-full bg-lime border-2 border-page" />
         )}
       </motion.button>
     </>

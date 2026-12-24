@@ -98,13 +98,22 @@ function buildExactDateAggregation(field, month, day) {
   ];
 }
 
+// Helper: get current date in IST (UTC+5:30)
+function getISTDate() {
+  const now = new Date();
+  // Shift to IST: UTC + 5h 30m
+  const istOffset = 5.5 * 60 * 60 * 1000;
+  const ist = new Date(now.getTime() + istOffset);
+  // Return a date object set to midnight IST (as UTC for aggregation purposes)
+  return new Date(ist.getUTCFullYear(), ist.getUTCMonth(), ist.getUTCDate());
+}
+
 // GET /api/events/upcoming?period=tomorrow|week|month
 export const getUpcomingEvents = async (req, res, next) => {
   try {
     const { period = 'week' } = req.query;
 
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+    const today = getISTDate();
 
     let startDate, endDate;
 
@@ -134,18 +143,18 @@ export const getUpcomingEvents = async (req, res, next) => {
       Devotee.aggregate(buildDateRangeAggregation('anniversary', startDate, endDate)),
     ]);
 
-    // Calculate age/years for each result
-    const now = new Date();
+    // Calculate age/years for each result (using IST year)
+    const istNow = getISTDate();
     const enrichBirthday = (d) => ({
       ...d,
       type: 'birthday',
-      age: now.getFullYear() - new Date(d.dateOfBirth).getFullYear(),
+      age: istNow.getFullYear() - new Date(d.dateOfBirth).getFullYear(),
       eventDate: d.dateOfBirth,
     });
     const enrichAnniversary = (d) => ({
       ...d,
       type: 'anniversary',
-      years: now.getFullYear() - new Date(d.anniversary).getFullYear(),
+      years: istNow.getFullYear() - new Date(d.anniversary).getFullYear(),
       eventDate: d.anniversary,
     });
 
@@ -177,17 +186,17 @@ export const lookupDate = async (req, res, next) => {
       Devotee.aggregate(buildExactDateAggregation('anniversary', m, d)),
     ]);
 
-    const now = new Date();
+    const istNow = getISTDate();
     const enrichBirthday = (dev) => ({
       ...dev,
       type: 'birthday',
-      age: now.getFullYear() - new Date(dev.dateOfBirth).getFullYear(),
+      age: istNow.getFullYear() - new Date(dev.dateOfBirth).getFullYear(),
       eventDate: dev.dateOfBirth,
     });
     const enrichAnniversary = (dev) => ({
       ...dev,
       type: 'anniversary',
-      years: now.getFullYear() - new Date(dev.anniversary).getFullYear(),
+      years: istNow.getFullYear() - new Date(dev.anniversary).getFullYear(),
       eventDate: dev.anniversary,
     });
 
@@ -207,7 +216,7 @@ export const lookupDate = async (req, res, next) => {
 // GET /api/events/monthly-summary?month=1 (optional, defaults to current)
 export const getMonthlySummary = async (req, res, next) => {
   try {
-    const targetMonth = req.query.month ? parseInt(req.query.month, 10) : new Date().getMonth() + 1;
+    const targetMonth = req.query.month ? parseInt(req.query.month, 10) : getISTDate().getMonth() + 1;
 
     const [birthdays, anniversaries] = await Promise.all([
       Devotee.aggregate([
@@ -236,20 +245,20 @@ export const getMonthlySummary = async (req, res, next) => {
       ]),
     ]);
 
-    const now = new Date();
+    const istNow = getISTDate();
 
     return successResponse(res, {
       month: targetMonth,
       birthdays: birthdays.map(d => ({
         ...d,
         type: 'birthday',
-        age: now.getFullYear() - new Date(d.dateOfBirth).getFullYear(),
+        age: istNow.getFullYear() - new Date(d.dateOfBirth).getFullYear(),
         eventDate: d.dateOfBirth,
       })),
       anniversaries: anniversaries.map(d => ({
         ...d,
         type: 'anniversary',
-        years: now.getFullYear() - new Date(d.anniversary).getFullYear(),
+        years: istNow.getFullYear() - new Date(d.anniversary).getFullYear(),
         eventDate: d.anniversary,
       })),
       totalBirthdays: birthdays.length,
