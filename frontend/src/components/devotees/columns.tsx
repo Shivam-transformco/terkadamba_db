@@ -131,6 +131,14 @@ export const getColumns = ({ onView, onEdit, onDelete, isAdmin }: ColumnActions)
     },
   },
   {
+    accessorKey: 'connectedDevotee',
+    header: 'Connected To',
+    cell: ({ row }) => {
+      const name = row.getValue('connectedDevotee') as string;
+      return name ? <span className="text-sm">{name}</span> : <span className="text-muted-foreground">-</span>;
+    },
+  },
+  {
     accessorKey: 'createdAt',
     header: 'Added',
     cell: ({ row }) => {

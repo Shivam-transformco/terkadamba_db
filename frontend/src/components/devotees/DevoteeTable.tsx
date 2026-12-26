@@ -71,7 +71,7 @@ export default function DevoteeTable({
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
   const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>(
-    isMobile ? { email: false, currentAddress: false, occupationType: false, connectionSource: false, createdAt: false, isECSDonor: false, select: false } : {}
+    isMobile ? { email: false, currentAddress: false, occupationType: false, connectionSource: false, connectedDevotee: false, createdAt: false, isECSDonor: false, select: false } : {}
   );
   const [rowSelection, setRowSelection] = useState({});
 
