@@ -104,10 +104,10 @@ export default function DevoteesPage() {
         onAddressSearchChange={handleAddressSearchChange}
         onPageChange={setPage}
         onPageSizeChange={(size) => { setLimit(size); setPage(1); }}
-        onView={(d) => navigate(`/devotees/${d._id}`)}
-        onEdit={(d) => navigate(`/devotees/${d._id}/edit`)}
+        onView={(d) => navigate(`/dashboard/devotees/${d._id}`)}
+        onEdit={(d) => navigate(`/dashboard/devotees/${d._id}/edit`)}
         onDelete={setDeleteTarget}
-        onAdd={() => navigate('/devotees/new')}
+        onAdd={() => navigate('/dashboard/devotees/new')}
         onExport={handleExport}
         onImport={() => setImportOpen(true)}
       />

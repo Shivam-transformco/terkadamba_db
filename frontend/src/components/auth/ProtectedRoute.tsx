@@ -3,7 +3,7 @@ import { useAuth } from '@/context/AuthContext';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
-  requiredRole?: 'admin' | 'viewer';
+  requiredRole?: 'super_admin' | 'admin' | 'viewer';
 }
 
 export default function ProtectedRoute({ children, requiredRole }: ProtectedRouteProps) {
@@ -21,8 +21,12 @@ export default function ProtectedRoute({ children, requiredRole }: ProtectedRout
     return <Navigate to="/login" replace />;
   }
 
-  if (requiredRole === 'admin' && user?.role !== 'admin') {
-    return <Navigate to="/" replace />;
+  if (requiredRole === 'super_admin' && user?.role !== 'super_admin') {
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  if (requiredRole === 'admin' && user?.role !== 'admin' && user?.role !== 'super_admin') {
+    return <Navigate to="/dashboard" replace />;
   }
 
   return <>{children}</>;

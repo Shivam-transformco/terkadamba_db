@@ -9,6 +9,8 @@ import devoteeRoutes from './routes/devotee.routes.js';
 import analyticsRoutes from './routes/analytics.routes.js';
 import aiRoutes from './routes/ai.routes.js';
 import eventsRoutes from './routes/events.routes.js';
+import publicRoutes from './routes/public.routes.js';
+import auditRoutes from './routes/audit.routes.js';
 
 const app = express();
 
@@ -45,6 +47,8 @@ app.use('/api/devotees', devoteeRoutes);
 app.use('/api/analytics', analyticsRoutes);
 app.use('/api/ai', aiRoutes);
 app.use('/api/events', eventsRoutes);
+app.use('/api/public', publicRoutes);
+app.use('/api/audit-logs', auditRoutes);
 
 // 404 handler
 app.use((req, res) => {

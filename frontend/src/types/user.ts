@@ -2,7 +2,7 @@ export interface User {
   _id: string;
   name: string;
   email: string;
-  role: 'admin' | 'viewer';
+  role: 'super_admin' | 'admin' | 'viewer';
   isActive: boolean;
   createdAt: string;
   updatedAt: string;

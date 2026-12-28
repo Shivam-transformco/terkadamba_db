@@ -7,6 +7,7 @@ interface AuthContextType {
   isLoading: boolean;
   isAuthenticated: boolean;
   isAdmin: boolean;
+  isSuperAdmin: boolean;
   login: (user: User, accessToken: string, refreshToken: string) => void;
   logout: () => Promise<void>;
   updateUser: (user: User) => void;
@@ -74,7 +75,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         user,
         isLoading,
         isAuthenticated: !!user,
-        isAdmin: user?.role === 'admin',
+        isAdmin: user?.role === 'admin' || user?.role === 'super_admin',
+        isSuperAdmin: user?.role === 'super_admin',
         login,
         logout,
         updateUser,

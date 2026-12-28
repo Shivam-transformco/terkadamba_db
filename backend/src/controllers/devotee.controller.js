@@ -3,6 +3,7 @@ import { successResponse, errorResponse, paginatedResponse } from '../utils/apiR
 import { parseCSV } from '../utils/csvParser.js';
 import { invalidateCache } from '../middleware/cache.middleware.js';
 import { Parser as Json2CsvParser } from 'json2csv';
+import { logAudit } from '../utils/auditLogger.js';
 
 const CACHE_PATTERNS = ['/api/devotees', '/api/analytics'];
 
@@ -178,6 +179,12 @@ export const createDevotee = async (req, res, next) => {
     const devotee = await Devotee.create(devoteeData);
     invalidateCache(CACHE_PATTERNS);
 
+    logAudit({
+      action: 'create', entity: 'devotee', entityId: devotee._id,
+      entityName: `${devotee.firstName} ${devotee.lastName}`.trim(),
+      user: req.user, changes: devoteeData, ipAddress: req.ip,
+    });
+
     return successResponse(res, { devotee }, 'Devotee created successfully', 201);
   } catch (error) {
     next(error);
@@ -214,6 +221,13 @@ export const updateDevotee = async (req, res, next) => {
     }
 
     invalidateCache(CACHE_PATTERNS);
+
+    logAudit({
+      action: 'update', entity: 'devotee', entityId: devotee._id,
+      entityName: `${devotee.firstName} ${devotee.lastName}`.trim(),
+      user: req.user, changes: updateData, ipAddress: req.ip,
+    });
+
     return successResponse(res, { devotee }, 'Devotee updated successfully');
   } catch (error) {
     next(error);
@@ -233,6 +247,13 @@ export const deleteDevotee = async (req, res, next) => {
     }
 
     invalidateCache(CACHE_PATTERNS);
+
+    logAudit({
+      action: 'delete', entity: 'devotee', entityId: devotee._id,
+      entityName: `${devotee.firstName} ${devotee.lastName}`.trim(),
+      user: req.user, ipAddress: req.ip,
+    });
+
     return successResponse(res, null, 'Devotee deactivated successfully');
   } catch (error) {
     next(error);

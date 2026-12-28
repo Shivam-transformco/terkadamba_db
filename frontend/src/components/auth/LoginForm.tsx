@@ -25,7 +25,7 @@ export default function LoginForm() {
       if (response.success) {
         login(response.data.user, response.data.accessToken, response.data.refreshToken);
         toast.success('Welcome back!');
-        navigate('/');
+        navigate('/dashboard');
       }
     } catch (error: unknown) {
       const err = error as { response?: { data?: { message?: string } } };

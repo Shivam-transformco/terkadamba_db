@@ -24,7 +24,7 @@ export default function AddDevoteePage() {
         await createMutation.mutateAsync(data);
         toast.success('Devotee created successfully');
       }
-      navigate('/devotees');
+      navigate('/dashboard/devotees');
     } catch (error: unknown) {
       const err = error as { response?: { data?: { message?: string } } };
       toast.error(err.response?.data?.message || 'Failed to save devotee');
@@ -43,7 +43,7 @@ export default function AddDevoteePage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-4">
-        <Button variant="ghost" size="icon" onClick={() => navigate('/devotees')}>
+        <Button variant="ghost" size="icon" onClick={() => navigate('/dashboard/devotees')}>
           <ArrowLeft className="h-5 w-5" />
         </Button>
         <div>

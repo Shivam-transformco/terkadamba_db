@@ -301,7 +301,7 @@ export default function EventsPage() {
         anniversaries={data?.anniversaries || []}
         isLoading={activeData.isLoading}
         emptyMessage={getEmptyMessage()}
-        onDevoteeClick={(id) => navigate(`/devotees/${id}`)}
+        onDevoteeClick={(id) => navigate(`/dashboard/devotees/${id}`)}
       />
     </div>
   );

@@ -81,7 +81,7 @@ export default function Header({ onMenuClick }: HeaderProps) {
               <p className="text-xs text-ink-3">{user?.email}</p>
             </DropdownMenuLabel>
             <DropdownMenuSeparator className="bg-line" />
-            <DropdownMenuItem onClick={() => navigate('/settings')} className="rounded-xl px-3 py-2 hover:bg-page">
+            <DropdownMenuItem onClick={() => navigate('/dashboard/settings')} className="rounded-xl px-3 py-2 hover:bg-page">
               <User className="mr-2 h-4 w-4" />
               Settings
             </DropdownMenuItem>

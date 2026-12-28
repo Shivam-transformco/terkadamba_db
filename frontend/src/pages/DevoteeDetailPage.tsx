@@ -32,7 +32,7 @@ export default function DevoteeDetailPage() {
     return (
       <div className="flex flex-col items-center justify-center py-12">
         <p className="text-muted-foreground">Devotee not found</p>
-        <Button variant="outline" className="mt-4" onClick={() => navigate('/devotees')}>
+        <Button variant="outline" className="mt-4" onClick={() => navigate('/dashboard/devotees')}>
           Go back
         </Button>
       </div>
@@ -53,7 +53,7 @@ export default function DevoteeDetailPage() {
     <div className="space-y-6">
       <div className="flex items-start sm:items-center justify-between gap-3">
         <div className="flex items-start sm:items-center gap-3 sm:gap-4 min-w-0">
-          <Button variant="ghost" size="icon" className="shrink-0 mt-0.5 sm:mt-0" onClick={() => navigate('/devotees')}>
+          <Button variant="ghost" size="icon" className="shrink-0 mt-0.5 sm:mt-0" onClick={() => navigate('/dashboard/devotees')}>
             <ArrowLeft className="h-5 w-5" />
           </Button>
           <div className="min-w-0">
@@ -66,7 +66,7 @@ export default function DevoteeDetailPage() {
           </div>
         </div>
         {isAdmin && (
-          <Button size="sm" className="shrink-0" onClick={() => navigate(`/devotees/${id}/edit`)}>
+          <Button size="sm" className="shrink-0" onClick={() => navigate(`/dashboard/devotees/${id}/edit`)}>
             <Pencil className="h-4 w-4 sm:mr-2" />
             <span className="hidden sm:inline">Edit</span>
           </Button>

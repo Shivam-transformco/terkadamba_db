@@ -5,6 +5,7 @@ import {
   Cake,
   MessageSquare,
   Settings,
+  Shield,
   ChevronLeft,
   ChevronRight,
 } from 'lucide-react';
@@ -20,22 +21,26 @@ interface SidebarProps {
 }
 
 const navItems = [
-  { to: '/', icon: LayoutDashboard, label: 'Dashboard' },
-  { to: '/devotees', icon: Users, label: 'Devotees' },
-  { to: '/events', icon: Cake, label: 'Birthdays & Events' },
-  { to: '/ai-chat', icon: MessageSquare, label: 'AI Chat' },
+  { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
+  { to: '/dashboard/devotees', icon: Users, label: 'Devotees' },
+  { to: '/dashboard/events', icon: Cake, label: 'Birthdays & Events' },
+  { to: '/dashboard/ai-chat', icon: MessageSquare, label: 'AI Chat' },
 ];
 
 const adminItems = [
-  { to: '/settings', icon: Settings, label: 'Settings' },
+  { to: '/dashboard/settings', icon: Settings, label: 'Settings' },
+];
+
+const superAdminItems = [
+  { to: '/dashboard/audit-logs', icon: Shield, label: 'Audit Logs' },
 ];
 
 export default function Sidebar({ collapsed, onToggle, onNavigate }: SidebarProps) {
-  const { isAdmin } = useAuth();
+  const { isAdmin, isSuperAdmin } = useAuth();
   const location = useLocation();
 
   const isActive = (to: string) => {
-    if (to === '/') return location.pathname === '/';
+    if (to === '/dashboard') return location.pathname === '/dashboard';
     return location.pathname.startsWith(to);
   };
 
@@ -116,6 +121,50 @@ export default function Sidebar({ collapsed, onToggle, onNavigate }: SidebarProp
             )}
             {collapsed && <div className="my-3 mx-1 border-t border-white/10" />}
             {adminItems.map((item) => {
+              const Icon = item.icon;
+              const active = isActive(item.to);
+              return (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  className="relative block"
+                  onClick={onNavigate}
+                >
+                  {active && (
+                    <motion.div
+                      layoutId="sidebar-active"
+                      className="absolute inset-0 rounded-[12px] bg-white/[.09]"
+                      transition={{ type: 'spring', stiffness: 480, damping: 38 }}
+                    >
+                      <span className="absolute -left-3 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-lime shadow-[0_0_12px_rgba(247,201,72,.8)]" />
+                    </motion.div>
+                  )}
+                  <div
+                    className={cn(
+                      'group relative flex h-10 items-center gap-3 rounded-[12px] px-4 text-[14px] font-medium transition-colors',
+                      active
+                        ? 'text-white'
+                        : 'text-white/50 hover:text-white',
+                      collapsed && 'justify-center px-2'
+                    )}
+                  >
+                    <Icon className="size-[18px] shrink-0" strokeWidth={1.7} />
+                    {!collapsed && <span>{item.label}</span>}
+                  </div>
+                </NavLink>
+              );
+            })}
+          </>
+        )}
+        {isSuperAdmin && (
+          <>
+            {!collapsed && (
+              <div className="px-4 pb-2 pt-5 text-[11px] font-medium uppercase tracking-[0.12em] text-white/30">
+                Super Admin
+              </div>
+            )}
+            {collapsed && <div className="my-3 mx-1 border-t border-white/10" />}
+            {superAdminItems.map((item) => {
               const Icon = item.icon;
               const active = isActive(item.to);
               return (
