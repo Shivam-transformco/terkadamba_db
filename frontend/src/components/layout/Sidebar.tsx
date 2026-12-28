@@ -27,11 +27,10 @@ const navItems = [
   { to: '/dashboard/ai-chat', icon: MessageSquare, label: 'AI Chat' },
 ];
 
-const adminItems = [
-  { to: '/dashboard/settings', icon: Settings, label: 'Settings' },
-];
+const adminItems: typeof navItems = [];
 
 const superAdminItems = [
+  { to: '/dashboard/settings', icon: Settings, label: 'Settings' },
   { to: '/dashboard/audit-logs', icon: Shield, label: 'Audit Logs' },
 ];
 

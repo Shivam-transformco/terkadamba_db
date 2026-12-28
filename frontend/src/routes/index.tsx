@@ -68,7 +68,7 @@ export const router = createBrowserRouter([
       {
         path: 'settings',
         element: (
-          <ProtectedRoute requiredRole="admin">
+          <ProtectedRoute requiredRole="super_admin">
             <SettingsPage />
           </ProtectedRoute>
         ),

@@ -21,7 +21,7 @@ export default function DevoteesPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [page, setPage] = useState(1);
-  const [limit, setLimit] = useState(10);
+  const [limit, setLimit] = useState(20);
   const [searchInput, setSearchInput] = useState('');
   const [search, setSearch] = useState('');
   const [addressInput, setAddressInput] = useState('');
@@ -97,7 +97,7 @@ export default function DevoteesPage() {
       <DevoteeTable
         data={data?.data || []}
         isLoading={isLoading}
-        pagination={data?.pagination || { page: 1, limit: 10, total: 0, totalPages: 0 }}
+        pagination={data?.pagination || { page: 1, limit: 20, total: 0, totalPages: 0 }}
         search={searchInput}
         addressSearch={addressInput}
         onSearchChange={handleSearchChange}
