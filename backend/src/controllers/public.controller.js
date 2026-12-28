@@ -44,7 +44,10 @@ export const publicRegisterDevotee = async (req, res, next) => {
       if (data.gender) updates.gender = data.gender;
       if (data.isMarried !== undefined) updates.isMarried = data.isMarried;
       if (data.anniversary) updates.anniversary = new Date(data.anniversary);
-      if (data.connectedSince) updates.connectedSince = new Date(data.connectedSince);
+      if (data.connectedSince) {
+        const yr = parseInt(data.connectedSince, 10);
+        if (yr >= 1960 && yr <= new Date().getFullYear()) updates.connectedSince = new Date(`${yr}-01-01`);
+      }
 
       await Devotee.findByIdAndUpdate(existing._id, updates, { runValidators: true });
       invalidateCache(CACHE_PATTERNS);
@@ -64,7 +67,10 @@ export const publicRegisterDevotee = async (req, res, next) => {
     if (data.gender) devoteeData.gender = data.gender;
     if (data.isMarried !== undefined) devoteeData.isMarried = data.isMarried;
     if (data.anniversary) devoteeData.anniversary = new Date(data.anniversary);
-    if (data.connectedSince) devoteeData.connectedSince = new Date(data.connectedSince);
+    if (data.connectedSince) {
+      const yr = parseInt(data.connectedSince, 10);
+      if (yr >= 1960 && yr <= new Date().getFullYear()) devoteeData.connectedSince = new Date(`${yr}-01-01`);
+    }
 
     await Devotee.create(devoteeData);
     invalidateCache(CACHE_PATTERNS);

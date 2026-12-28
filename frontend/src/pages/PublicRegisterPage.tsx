@@ -228,11 +228,14 @@ export default function PublicRegisterPage() {
                 {/* Connected Since */}
                 <div className="space-y-1.5">
                   <Label htmlFor="connectedSince" className="text-[13px] font-medium text-ink-2">
-                    Connected with ISKCON Since
+                    Connected with ISKCON Since (Year)
                   </Label>
                   <Input
                     id="connectedSince"
-                    type="date"
+                    type="number"
+                    min="1960"
+                    max={new Date().getFullYear()}
+                    placeholder="e.g. 2020"
                     {...register('connectedSince')}
                     className="border-line bg-page/60 focus-visible:ring-indigo/30"
                   />
