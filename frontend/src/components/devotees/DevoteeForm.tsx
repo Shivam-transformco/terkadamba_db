@@ -10,6 +10,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { GENDER_OPTIONS, OCCUPATION_TYPES, CONNECTION_SOURCES, INITIATION_STATUSES, DONATION_FREQUENCIES } from '@/lib/constants';
+import { Plus, X } from 'lucide-react';
 import type { Devotee } from '@/types/devotee';
 
 const formSchema = z.object({
@@ -45,12 +46,17 @@ const formSchema = z.object({
   collegeName: z.string().optional().default(''),
   isAlumni: z.boolean().optional().default(false),
   batchYear: z.string().optional().default(''),
+  batchClass: z.string().optional().default(''),
   chantingRounds: z.coerce.number().min(0).max(192).optional().default(0),
   initiationStatus: z.string().optional().default('Not Initiated'),
   counselor: z.string().optional().default(''),
   connectedDevotee: z.string().optional().default(''),
   isMarried: z.boolean().optional().default(false),
   anniversary: z.string().optional().default(''),
+  spouseName: z.string().optional().default(''),
+  spouseDOB: z.string().optional().default(''),
+  skills: z.array(z.string()).optional().default([]),
+  pastContributions: z.array(z.string()).optional().default([]),
   isECSDonor: z.boolean().optional().default(false),
   ecsAmount: z.coerce.number().min(0).optional().default(0),
   donationFrequency: z.string().optional().default(''),
@@ -103,17 +109,24 @@ export default function DevoteeForm({ initialData, onSubmit, isLoading, mode }: 
       occupationType: initialData?.occupationType || '',
       currentOrganization: initialData?.currentOrganization || '',
       designation: initialData?.designation || '',
-      connectedSince: initialData?.connectedSince ? new Date(initialData.connectedSince).toISOString().split('T')[0] : '',
+      connectedSince: initialData?.connectedSince
+        ? new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', year: 'numeric' }).format(new Date(initialData.connectedSince))
+        : '',
       connectionSource: initialData?.connectionSource || '',
       collegeName: initialData?.collegeName || '',
       isAlumni: initialData?.isAlumni || false,
       batchYear: initialData?.batchYear || '',
+      batchClass: initialData?.batchClass || '',
       chantingRounds: initialData?.chantingRounds || 0,
       initiationStatus: initialData?.initiationStatus || 'Not Initiated',
       counselor: initialData?.counselor || '',
       connectedDevotee: initialData?.connectedDevotee || '',
       isMarried: initialData?.isMarried || false,
       anniversary: initialData?.anniversary ? new Date(initialData.anniversary).toISOString().split('T')[0] : '',
+      spouseName: initialData?.spouseName || '',
+      spouseDOB: initialData?.spouseDOB ? new Date(initialData.spouseDOB).toISOString().split('T')[0] : '',
+      skills: initialData?.skills?.length ? initialData.skills : [''],
+      pastContributions: initialData?.pastContributions?.length ? initialData.pastContributions : [''],
       isECSDonor: initialData?.isECSDonor || false,
       ecsAmount: initialData?.ecsAmount || 0,
       donationFrequency: initialData?.donationFrequency || '',
@@ -127,9 +140,27 @@ export default function DevoteeForm({ initialData, onSubmit, isLoading, mode }: 
 
   const isECSDonor = watch('isECSDonor');
   const isMarried = watch('isMarried');
+  const skills = watch('skills') || [];
+  const pastContributions = watch('pastContributions') || [];
+
+  const setList = (field: 'skills' | 'pastContributions', list: string[]) => setValue(field, list);
+  const getList = (field: 'skills' | 'pastContributions') => (field === 'skills' ? skills : pastContributions);
+  const updateListItem = (field: 'skills' | 'pastContributions', i: number, v: string) =>
+    setList(field, getList(field).map((item, idx) => (idx === i ? v : item)));
+  const addListItem = (field: 'skills' | 'pastContributions') =>
+    setList(field, [...getList(field), '']);
+  const removeListItem = (field: 'skills' | 'pastContributions', i: number) =>
+    setList(field, getList(field).filter((_, idx) => idx !== i));
+
+  const submit = (data: FormValues) =>
+    onSubmit({
+      ...data,
+      skills: (data.skills || []).map((s) => s.trim()).filter(Boolean),
+      pastContributions: (data.pastContributions || []).map((s) => s.trim()).filter(Boolean),
+    });
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 sm:space-y-6">
+    <form onSubmit={handleSubmit(submit)} className="space-y-4 sm:space-y-6">
       {/* Personal Information */}
       <Card>
         <CardHeader>
@@ -286,8 +317,8 @@ export default function DevoteeForm({ initialData, onSubmit, isLoading, mode }: 
             </Select>
           </div>
           <div className="space-y-2">
-            <Label>Connected Since</Label>
-            <Input type="date" {...register('connectedSince')} />
+            <Label>Connected Since (Year)</Label>
+            <Input type="number" min={1960} max={new Date().getFullYear()} placeholder="e.g. 2020" {...register('connectedSince')} />
           </div>
           <div className="space-y-2">
             <Label>College Name</Label>
@@ -296,6 +327,10 @@ export default function DevoteeForm({ initialData, onSubmit, isLoading, mode }: 
           <div className="space-y-2">
             <Label>Batch Year</Label>
             <Input {...register('batchYear')} placeholder="e.g. 2020" />
+          </div>
+          <div className="space-y-2">
+            <Label>Batch/Class</Label>
+            <Input {...register('batchClass')} placeholder="e.g. Summer 2024 batch" />
           </div>
           <div className="flex items-center gap-2 pt-6">
             <Checkbox id="isAlumni" checked={watch('isAlumni')} onCheckedChange={(v) => setValue('isAlumni', !!v)} />
@@ -345,10 +380,20 @@ export default function DevoteeForm({ initialData, onSubmit, isLoading, mode }: 
             <Label htmlFor="isMarried">Married</Label>
           </div>
           {isMarried && (
-            <div className="space-y-2">
-              <Label>Anniversary</Label>
-              <Input type="date" {...register('anniversary')} />
-            </div>
+            <>
+              <div className="space-y-2">
+                <Label>Anniversary</Label>
+                <Input type="date" {...register('anniversary')} />
+              </div>
+              <div className="space-y-2">
+                <Label>Spouse Name</Label>
+                <Input {...register('spouseName')} placeholder="Spouse name" />
+              </div>
+              <div className="space-y-2">
+                <Label>Spouse Date of Birth</Label>
+                <Input type="date" {...register('spouseDOB')} />
+              </div>
+            </>
           )}
           <div className="col-span-full" />
           <div className="flex items-center gap-2 pt-2">
@@ -393,6 +438,66 @@ export default function DevoteeForm({ initialData, onSubmit, isLoading, mode }: 
           <div className="space-y-2 sm:col-span-2">
             <Label>Support Expected from BACE</Label>
             <Input {...register('supportExpected')} placeholder="e.g. Spiritual guidance, Seva opportunities" />
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Skills & Past Contributions */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">Skills & Past Contributions</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          <div className="space-y-2">
+            <Label>Skills</Label>
+            {skills.map((skill, i) => (
+              <div key={i} className="flex items-center gap-2">
+                <Input
+                  value={skill}
+                  onChange={(e) => updateListItem('skills', i, e.target.value)}
+                  placeholder={`Skill ${i + 1} (e.g. Cooking, Sound, Design)`}
+                />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="shrink-0"
+                  onClick={() => removeListItem('skills', i)}
+                  disabled={skills.length <= 1}
+                >
+                  <X className="h-4 w-4" />
+                </Button>
+              </div>
+            ))}
+            <Button type="button" variant="outline" size="sm" onClick={() => addListItem('skills')}>
+              <Plus className="mr-1.5 h-4 w-4" /> Add Skill
+            </Button>
+          </div>
+          <Separator />
+          <div className="space-y-2">
+            <Label>Past Contributions</Label>
+            {pastContributions.map((item, i) => (
+              <div key={i} className="flex items-center gap-2">
+                <Input
+                  value={item}
+                  onChange={(e) => updateListItem('pastContributions', i, e.target.value)}
+                  placeholder={`Contribution ${i + 1} (e.g. Janmashtami 2024 decoration)`}
+                />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="shrink-0"
+                  onClick={() => removeListItem('pastContributions', i)}
+                  disabled={pastContributions.length <= 1}
+                >
+                  <X className="h-4 w-4" />
+                </Button>
+              </div>
+            ))}
+            <Button type="button" variant="outline" size="sm" onClick={() => addListItem('pastContributions')}>
+              <Plus className="mr-1.5 h-4 w-4" /> Add Contribution
+            </Button>
           </div>
         </CardContent>
       </Card>

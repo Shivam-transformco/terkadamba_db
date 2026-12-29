@@ -32,6 +32,7 @@ export interface Devotee {
   collegeName: string;
   isAlumni: boolean;
   batchYear: string;
+  batchClass: string;
 
   chantingRounds: number;
   initiationStatus: string;
@@ -40,6 +41,11 @@ export interface Devotee {
 
   isMarried: boolean;
   anniversary: string | null;
+  spouseName: string;
+  spouseDOB: string | null;
+
+  skills: string[];
+  pastContributions: string[];
 
   isECSDonor: boolean;
   ecsAmount: number;

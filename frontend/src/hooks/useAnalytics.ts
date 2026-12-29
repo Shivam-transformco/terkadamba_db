@@ -6,6 +6,7 @@ import {
   getLocationApi,
   getOccupationApi,
   getConnectionApi,
+  getConnectedSinceApi,
 } from '@/api/analytics.api';
 
 export function useOverview() {
@@ -52,6 +53,14 @@ export function useConnection() {
   return useQuery({
     queryKey: ['analytics', 'connection'],
     queryFn: getConnectionApi,
+    staleTime: 2 * 60 * 1000,
+  });
+}
+
+export function useConnectedSince() {
+  return useQuery({
+    queryKey: ['analytics', 'connected-since'],
+    queryFn: getConnectedSinceApi,
     staleTime: 2 * 60 * 1000,
   });
 }

@@ -19,6 +19,7 @@ export interface DevoteeQueryParams {
   city?: string;
   chantingRoundsMin?: string;
   chantingRoundsMax?: string;
+  connectedSinceYear?: string;
 }
 
 export const getDevoteesApi = async (params: DevoteeQueryParams = {}) => {

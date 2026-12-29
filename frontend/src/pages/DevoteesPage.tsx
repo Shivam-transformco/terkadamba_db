@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useDevotees, useDeleteDevotee } from '@/hooks/useDevotees';
 import DevoteeTable from '@/components/devotees/DevoteeTable';
 import BulkImportDialog from '@/components/devotees/BulkImportDialog';
@@ -16,10 +16,14 @@ import {
   DialogFooter,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { X } from 'lucide-react';
 
 export default function DevoteesPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const connectedSinceYear = searchParams.get('connectedSinceYear') || '';
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(20);
   const [searchInput, setSearchInput] = useState('');
@@ -31,7 +35,7 @@ export default function DevoteesPage() {
   const debounceRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   const addrDebounceRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  const { data, isLoading } = useDevotees({ page, limit, search, addressSearch });
+  const { data, isLoading } = useDevotees({ page, limit, search, addressSearch, ...(connectedSinceYear && { connectedSinceYear }) });
   const deleteMutation = useDeleteDevotee();
 
   // Debounce name search
@@ -93,6 +97,22 @@ export default function DevoteesPage() {
         <h1 className="text-xl sm:text-2xl font-bold tracking-tight">Devotees</h1>
         <p className="text-sm sm:text-base text-muted-foreground">Manage all connected devotees</p>
       </div>
+
+      {connectedSinceYear && (
+        <div className="flex items-center gap-2">
+          <Badge variant="secondary" className="gap-1.5 px-3 py-1.5 text-sm">
+            Connected since {connectedSinceYear}
+            <button
+              type="button"
+              className="ml-1 rounded-full hover:bg-foreground/10 p-0.5"
+              onClick={() => setSearchParams({})}
+              aria-label="Clear filter"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </Badge>
+        </div>
+      )}
 
       <DevoteeTable
         data={data?.data || []}

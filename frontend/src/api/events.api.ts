@@ -8,12 +8,15 @@ export interface EventDevotee {
   spiritualName?: string;
   phone: string;
   email?: string;
-  type: 'birthday' | 'anniversary';
+  type: 'birthday' | 'anniversary' | 'spouse_birthday';
   age?: number;
   years?: number;
   eventDate: string;
   dateOfBirth?: string;
   anniversary?: string;
+  spouseDOB?: string;
+  relation?: string;
+  devoteeName?: string;
   _month: number;
   _day: number;
   currentAddress?: { street?: string; city?: string; state?: string };
@@ -26,8 +29,10 @@ export interface EventsData {
   day?: number;
   birthdays: EventDevotee[];
   anniversaries: EventDevotee[];
+  spouseBirthdays: EventDevotee[];
   totalBirthdays: number;
   totalAnniversaries: number;
+  totalSpouseBirthdays: number;
 }
 
 export const getUpcomingEventsApi = async (period: string) => {

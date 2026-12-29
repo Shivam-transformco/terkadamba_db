@@ -50,7 +50,8 @@ const auditLogSchema = new mongoose.Schema(
   }
 );
 
-auditLogSchema.index({ createdAt: -1 });
+// TTL: auto-delete logs older than 7 days
+auditLogSchema.index({ createdAt: 1 }, { expireAfterSeconds: 7 * 24 * 60 * 60 });
 auditLogSchema.index({ userId: 1, createdAt: -1 });
 auditLogSchema.index({ entity: 1, action: 1 });
 

@@ -33,6 +33,10 @@ export interface ConnectionData {
   distribution: Array<{ source: string; count: number }>;
 }
 
+export interface ConnectedSinceData {
+  distribution: Array<{ year: number; count: number }>;
+}
+
 export const getOverviewApi = async () => {
   const { data } = await api.get<ApiResponse<OverviewData>>('/analytics/overview');
   return data;
@@ -60,5 +64,10 @@ export const getOccupationApi = async () => {
 
 export const getConnectionApi = async () => {
   const { data } = await api.get<ApiResponse<ConnectionData>>('/analytics/connection');
+  return data;
+};
+
+export const getConnectedSinceApi = async () => {
+  const { data } = await api.get<ApiResponse<ConnectedSinceData>>('/analytics/connected-since');
   return data;
 };

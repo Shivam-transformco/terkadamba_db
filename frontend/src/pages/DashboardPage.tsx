@@ -1,10 +1,11 @@
-import { useOverview, useDonations, useChanting, useLocation, useOccupation, useConnection } from '@/hooks/useAnalytics';
+import { useOverview, useDonations, useChanting, useLocation, useOccupation, useConnection, useConnectedSince } from '@/hooks/useAnalytics';
 import OverviewCards from '@/components/analytics/OverviewCards';
 import DonationChart from '@/components/analytics/DonationChart';
 import ChantingChart from '@/components/analytics/ChantingChart';
 import LocationChart from '@/components/analytics/LocationChart';
 import OccupationChart from '@/components/analytics/OccupationChart';
 import ConnectionSourceChart from '@/components/analytics/ConnectionSourceChart';
+import ConnectedSinceChart from '@/components/analytics/ConnectedSinceChart';
 import { motion } from 'framer-motion';
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -25,6 +26,7 @@ export default function DashboardPage() {
   const location = useLocation();
   const occupation = useOccupation();
   const connection = useConnection();
+  const connectedSince = useConnectedSince();
 
   return (
     <div className="mx-auto flex max-w-[1500px] flex-col gap-7">
@@ -65,6 +67,10 @@ export default function DashboardPage() {
       >
         <OccupationChart data={occupation.data?.data} isLoading={occupation.isLoading} />
         <ConnectionSourceChart data={connection.data?.data} isLoading={connection.isLoading} />
+      </motion.div>
+
+      <motion.div variants={rise} initial="hidden" animate="show" custom={14}>
+        <ConnectedSinceChart data={connectedSince.data?.data} isLoading={connectedSince.isLoading} />
       </motion.div>
     </div>
   );

@@ -32,6 +32,7 @@ export const createDevoteeSchema = z.object({
   collegeName: z.string().optional().default(''),
   isAlumni: z.boolean().optional().default(false),
   batchYear: z.string().optional().default(''),
+  batchClass: z.string().optional().default(''),
 
   chantingRounds: z.coerce.number().min(0).max(192).optional().default(0),
   initiationStatus: z.enum(['Not Initiated', 'Aspiring', 'First Initiation', 'Second Initiation', '']).optional().default('Not Initiated'),
@@ -40,6 +41,11 @@ export const createDevoteeSchema = z.object({
 
   isMarried: z.boolean().optional().default(false),
   anniversary: z.string().optional().nullable().or(z.literal('')),
+  spouseName: z.string().optional().default(''),
+  spouseDOB: z.string().optional().nullable().or(z.literal('')),
+
+  skills: z.array(z.string()).optional().default([]),
+  pastContributions: z.array(z.string()).optional().default([]),
 
   isECSDonor: z.boolean().optional().default(false),
   ecsAmount: z.coerce.number().min(0).optional().default(0),

@@ -26,6 +26,7 @@ export const getDevotees = async (req, res, next) => {
       city,
       chantingRoundsMin,
       chantingRoundsMax,
+      connectedSinceYear,
     } = req.query;
 
     const pageNum = parseInt(page, 10);
@@ -113,6 +114,15 @@ export const getDevotees = async (req, res, next) => {
       if (chantingRoundsMax) filter.chantingRounds.$lte = parseInt(chantingRoundsMax, 10);
     }
 
+    if (connectedSinceYear) {
+      const yr = parseInt(connectedSinceYear, 10);
+      if (!isNaN(yr)) {
+        filter.$expr = {
+          $eq: [{ $year: { date: '$connectedSince', timezone: 'Asia/Kolkata' } }, yr],
+        };
+      }
+    }
+
     // Sort
     const sort = {};
     sort[sortBy] = sortOrder === 'asc' ? 1 : -1;
@@ -169,7 +179,11 @@ export const createDevotee = async (req, res, next) => {
     // Handle date fields
     if (devoteeData.dateOfBirth) devoteeData.dateOfBirth = new Date(devoteeData.dateOfBirth);
     if (devoteeData.anniversary) devoteeData.anniversary = new Date(devoteeData.anniversary);
-    if (devoteeData.connectedSince) devoteeData.connectedSince = new Date(devoteeData.connectedSince);
+    if (devoteeData.spouseDOB) devoteeData.spouseDOB = new Date(devoteeData.spouseDOB);
+    if (devoteeData.connectedSince) {
+      const cs = String(devoteeData.connectedSince);
+      devoteeData.connectedSince = /^\d{4}$/.test(cs) ? new Date(`${cs}-01-01`) : new Date(cs);
+    }
 
     // If sameAsPermanent, copy permanent to current
     if (devoteeData.sameAsPermanent && devoteeData.permanentAddress) {
@@ -205,7 +219,11 @@ export const updateDevotee = async (req, res, next) => {
 
     if (updateData.dateOfBirth) updateData.dateOfBirth = new Date(updateData.dateOfBirth);
     if (updateData.anniversary) updateData.anniversary = new Date(updateData.anniversary);
-    if (updateData.connectedSince) updateData.connectedSince = new Date(updateData.connectedSince);
+    if (updateData.spouseDOB) updateData.spouseDOB = new Date(updateData.spouseDOB);
+    if (updateData.connectedSince) {
+      const cs = String(updateData.connectedSince);
+      updateData.connectedSince = /^\d{4}$/.test(cs) ? new Date(`${cs}-01-01`) : new Date(cs);
+    }
 
     if (updateData.sameAsPermanent && updateData.permanentAddress) {
       updateData.currentAddress = { ...updateData.permanentAddress };

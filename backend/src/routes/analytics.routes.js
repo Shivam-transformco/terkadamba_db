@@ -6,6 +6,7 @@ import {
   getLocation,
   getOccupation,
   getConnection,
+  getConnectedSince,
 } from '../controllers/analytics.controller.js';
 import { authenticate } from '../middleware/auth.middleware.js';
 import { cacheMiddleware } from '../middleware/cache.middleware.js';
@@ -20,5 +21,6 @@ router.get('/chanting', cacheMiddleware(300), getChanting);
 router.get('/location', cacheMiddleware(300), getLocation);
 router.get('/occupation', cacheMiddleware(300), getOccupation);
 router.get('/connection', cacheMiddleware(300), getConnection);
+router.get('/connected-since', cacheMiddleware(300), getConnectedSince);
 
 export default router;

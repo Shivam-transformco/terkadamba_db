@@ -18,10 +18,13 @@ type Tab = 'today' | 'tomorrow' | 'week' | 'month' | 'lookup' | 'monthly';
 
 function EventCard({ devotee, onClick }: { devotee: EventDevotee; onClick: () => void }) {
   const isBirthday = devotee.type === 'birthday';
+  const isSpouse = devotee.type === 'spouse_birthday';
   const dateStr = devotee.eventDate ? format(new Date(devotee.eventDate), 'dd MMM') : '';
-  const yearStr = isBirthday
+  const yearStr = isBirthday || isSpouse
     ? (devotee.age ? `Turns ${devotee.age}` : '')
     : (devotee.years ? `${devotee.years} years` : '');
+  const iconBg = isSpouse ? 'bg-amber-100 text-amber-600' : isBirthday ? 'bg-pink-100 text-pink-600' : 'bg-violet-100 text-violet-600';
+  const badgeLabel = isSpouse ? 'Spouse B\'day' : isBirthday ? 'Birthday' : 'Anniversary';
 
   return (
     <motion.div
@@ -34,15 +37,18 @@ function EventCard({ devotee, onClick }: { devotee: EventDevotee; onClick: () =>
         onClick={onClick}
       >
         <CardContent className="flex items-center gap-3 p-3 sm:p-4">
-          <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${isBirthday ? 'bg-pink-100 text-pink-600' : 'bg-violet-100 text-violet-600'}`}>
-            {isBirthday ? <Cake className="h-5 w-5" /> : <Heart className="h-5 w-5" />}
+          <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${iconBg}`}>
+            {isBirthday || isSpouse ? <Cake className="h-5 w-5" /> : <Heart className="h-5 w-5" />}
           </div>
           <div className="min-w-0 flex-1">
             <p className="font-medium text-sm truncate">
               {devotee.firstName} {devotee.lastName || ''}
             </p>
-            {devotee.spiritualName && (
+            {devotee.spiritualName && !isSpouse && (
               <p className="text-xs text-muted-foreground truncate">{devotee.spiritualName}</p>
+            )}
+            {isSpouse && devotee.relation && (
+              <p className="text-xs text-muted-foreground truncate">{devotee.relation}</p>
             )}
             <div className="flex items-center gap-2 mt-0.5">
               <span className="text-xs text-muted-foreground">{dateStr}</span>
@@ -56,8 +62,8 @@ function EventCard({ devotee, onClick }: { devotee: EventDevotee; onClick: () =>
               </a>
             )}
           </div>
-          <Badge variant={isBirthday ? 'default' : 'outline'} className={`shrink-0 text-[10px] ${isBirthday ? 'bg-pink-500' : ''}`}>
-            {isBirthday ? 'Birthday' : 'Anniversary'}
+          <Badge variant={isBirthday || isSpouse ? 'default' : 'outline'} className={`shrink-0 text-[10px] ${isSpouse ? 'bg-amber-500' : isBirthday ? 'bg-pink-500' : ''}`}>
+            {badgeLabel}
           </Badge>
         </CardContent>
       </Card>
@@ -65,9 +71,10 @@ function EventCard({ devotee, onClick }: { devotee: EventDevotee; onClick: () =>
   );
 }
 
-function EventList({ birthdays, anniversaries, isLoading, emptyMessage, onDevoteeClick }: {
+function EventList({ birthdays, anniversaries, spouseBirthdays, isLoading, emptyMessage, onDevoteeClick }: {
   birthdays: EventDevotee[];
   anniversaries: EventDevotee[];
+  spouseBirthdays: EventDevotee[];
   isLoading: boolean;
   emptyMessage: string;
   onDevoteeClick: (id: string) => void;
@@ -82,7 +89,7 @@ function EventList({ birthdays, anniversaries, isLoading, emptyMessage, onDevote
     );
   }
 
-  const all = [...birthdays, ...anniversaries];
+  const all = [...birthdays, ...anniversaries, ...spouseBirthdays];
   all.sort((a, b) => a._day - b._day || a._month - b._month);
 
   if (all.length === 0) {
@@ -107,6 +114,12 @@ function EventList({ birthdays, anniversaries, isLoading, emptyMessage, onDevote
           <div className="flex items-center gap-1.5">
             <Heart className="h-4 w-4 text-violet-500" />
             <span className="text-sm font-medium">{anniversaries.length} {anniversaries.length !== 1 ? 'Anniversaries' : 'Anniversary'}</span>
+          </div>
+        )}
+        {spouseBirthdays.length > 0 && (
+          <div className="flex items-center gap-1.5">
+            <Cake className="h-4 w-4 text-amber-500" />
+            <span className="text-sm font-medium">{spouseBirthdays.length} Spouse B'day{spouseBirthdays.length !== 1 ? 's' : ''}</span>
           </div>
         )}
       </div>
@@ -175,8 +188,8 @@ export default function EventsPage() {
   };
 
   // Count badges for today/tomorrow
-  const todayCount = (todayQ.data?.data?.totalBirthdays || 0) + (todayQ.data?.data?.totalAnniversaries || 0);
-  const tomorrowCount = (tomorrowQ.data?.data?.totalBirthdays || 0) + (tomorrowQ.data?.data?.totalAnniversaries || 0);
+  const todayCount = (todayQ.data?.data?.totalBirthdays || 0) + (todayQ.data?.data?.totalAnniversaries || 0) + (todayQ.data?.data?.totalSpouseBirthdays || 0);
+  const tomorrowCount = (tomorrowQ.data?.data?.totalBirthdays || 0) + (tomorrowQ.data?.data?.totalAnniversaries || 0) + (tomorrowQ.data?.data?.totalSpouseBirthdays || 0);
 
   return (
     <div className="space-y-5 sm:space-y-6">
@@ -276,7 +289,7 @@ export default function EventsPage() {
                 <Cake className="h-4 w-4 text-pink-600" />
               </div>
               <div>
-                <p className="text-xl sm:text-2xl font-bold">{data.totalBirthdays}</p>
+                <p className="text-xl sm:text-2xl font-bold">{data.totalBirthdays + (data.totalSpouseBirthdays || 0)}</p>
                 <p className="text-xs text-muted-foreground">Birthdays</p>
               </div>
             </CardContent>
@@ -299,6 +312,7 @@ export default function EventsPage() {
       <EventList
         birthdays={data?.birthdays || []}
         anniversaries={data?.anniversaries || []}
+        spouseBirthdays={data?.spouseBirthdays || []}
         isLoading={activeData.isLoading}
         emptyMessage={getEmptyMessage()}
         onDevoteeClick={(id) => navigate(`/dashboard/devotees/${id}`)}

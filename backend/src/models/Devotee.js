@@ -70,6 +70,7 @@ const devoteeSchema = new mongoose.Schema(
     collegeName: { type: String, trim: true, default: '' },
     isAlumni: { type: Boolean, default: false },
     batchYear: { type: String, trim: true, default: '' },
+    batchClass: { type: String, trim: true, default: '' },
 
     // Spiritual
     chantingRounds: { type: Number, min: 0, max: 192, default: 0 },
@@ -84,6 +85,12 @@ const devoteeSchema = new mongoose.Schema(
     // Personal
     isMarried: { type: Boolean, default: false },
     anniversary: { type: Date },
+    spouseName: { type: String, trim: true, default: '' },
+    spouseDOB: { type: Date },
+
+    // Skills & Contributions
+    skills: [{ type: String, trim: true }],
+    pastContributions: [{ type: String, trim: true }],
 
     // Donation
     isECSDonor: { type: Boolean, default: false },

@@ -198,3 +198,27 @@ export const getConnection = async (req, res, next) => {
     next(error);
   }
 };
+
+export const getConnectedSince = async (req, res, next) => {
+  try {
+    const distribution = await Devotee.aggregate([
+      { $match: { isActive: true, connectedSince: { $exists: true, $ne: null } } },
+      {
+        $group: {
+          _id: { $year: { date: '$connectedSince', timezone: 'Asia/Kolkata' } },
+          count: { $sum: 1 },
+        },
+      },
+      { $sort: { _id: 1 } },
+    ]);
+
+    return successResponse(res, {
+      distribution: distribution.map((item) => ({
+        year: item._id,
+        count: item.count,
+      })),
+    });
+  } catch (error) {
+    next(error);
+  }
+};

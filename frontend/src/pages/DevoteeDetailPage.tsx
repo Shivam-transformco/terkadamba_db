@@ -116,9 +116,10 @@ export default function DevoteeDetailPage() {
           </CardHeader>
           <CardContent className="space-y-1">
             <InfoRow label="Connection Source" value={devotee.connectionSource} />
-            <InfoRow label="Connected Since" value={devotee.connectedSince ? format(new Date(devotee.connectedSince), 'dd MMM yyyy') : undefined} />
+            <InfoRow label="Connected Since" value={devotee.connectedSince ? new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', year: 'numeric' }).format(new Date(devotee.connectedSince)) : undefined} />
             <InfoRow label="College" value={devotee.collegeName} />
             <InfoRow label="Batch Year" value={devotee.batchYear} />
+            <InfoRow label="Batch/Class" value={devotee.batchClass} />
             <div className="flex gap-2 pt-1">
               {devotee.isAlumni && <Badge variant="secondary">Alumni</Badge>}
             </div>
@@ -146,6 +147,12 @@ export default function DevoteeDetailPage() {
             {devotee.isMarried && devotee.anniversary && (
               <InfoRow label="Anniversary" value={format(new Date(devotee.anniversary), 'dd MMM yyyy')} />
             )}
+            {devotee.isMarried && devotee.spouseName && (
+              <InfoRow label="Spouse" value={devotee.spouseName} />
+            )}
+            {devotee.isMarried && devotee.spouseDOB && (
+              <InfoRow label="Spouse Birthday" value={format(new Date(devotee.spouseDOB), 'dd MMM yyyy')} />
+            )}
             <Separator className="my-2" />
             <InfoRow label="ECS Donor" value={devotee.isECSDonor ? `Yes - ₹${devotee.ecsAmount?.toLocaleString('en-IN')}` : 'No'} />
             {devotee.isECSDonor && <InfoRow label="Frequency" value={devotee.donationFrequency} />}
@@ -161,6 +168,32 @@ export default function DevoteeDetailPage() {
           <CardContent className="space-y-1">
             <InfoRow label="Willing to Volunteer" value={devotee.willingToVolunteer} />
             <InfoRow label="Support Expected" value={devotee.supportExpected} />
+          </CardContent>
+        </Card>
+      )}
+
+      {((devotee.skills?.length ?? 0) > 0 || (devotee.pastContributions?.length ?? 0) > 0) && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Skills & Contributions</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {(devotee.skills?.length ?? 0) > 0 && (
+              <div>
+                <p className="text-xs text-muted-foreground mb-1.5">Skills</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {devotee.skills.map((s, i) => <Badge key={i} variant="secondary">{s}</Badge>)}
+                </div>
+              </div>
+            )}
+            {(devotee.pastContributions?.length ?? 0) > 0 && (
+              <div>
+                <p className="text-xs text-muted-foreground mb-1.5">Past Contributions</p>
+                <ul className="list-disc list-inside space-y-0.5">
+                  {devotee.pastContributions.map((c, i) => <li key={i} className="text-sm">{c}</li>)}
+                </ul>
+              </div>
+            )}
           </CardContent>
         </Card>
       )}

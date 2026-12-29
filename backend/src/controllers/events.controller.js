@@ -26,6 +26,7 @@ function buildDateRangeAggregation(field, startDate, endDate) {
   const projectStage = {
     $project: {
       firstName: 1, lastName: 1, spiritualName: 1, phone: 1, email: 1,
+      gender: 1, spouseName: 1, spouseDOB: 1,
       [field]: 1, _month: 1, _day: 1, currentAddress: 1, tags: 1,
     },
   };
@@ -93,6 +94,7 @@ function buildExactDateAggregation(field, month, day) {
     {
       $project: {
         firstName: 1, lastName: 1, spiritualName: 1, phone: 1, email: 1,
+        gender: 1, spouseName: 1, spouseDOB: 1,
         [field]: 1, _month: 1, _day: 1, currentAddress: 1, tags: 1,
       },
     },
@@ -142,9 +144,10 @@ export const getUpcomingEvents = async (req, res, next) => {
       endDate.setDate(endDate.getDate() + 7);
     }
 
-    const [birthdays, anniversaries] = await Promise.all([
+    const [birthdays, anniversaries, spouseBirthdays] = await Promise.all([
       Devotee.aggregate(buildDateRangeAggregation('dateOfBirth', startDate, endDate)),
       Devotee.aggregate(buildDateRangeAggregation('anniversary', startDate, endDate)),
+      Devotee.aggregate(buildDateRangeAggregation('spouseDOB', startDate, endDate)),
     ]);
 
     // Calculate age/years for each result (using IST year)
@@ -161,13 +164,29 @@ export const getUpcomingEvents = async (req, res, next) => {
       years: istNow.getFullYear() - new Date(d.anniversary).getFullYear(),
       eventDate: d.anniversary,
     });
+    const enrichSpouse = (d) => {
+      const devoteeName = `${d.firstName} ${d.lastName || ''}`.trim();
+      const rel = d.gender === 'Male' ? 'Wife' : d.gender === 'Female' ? 'Husband' : 'Spouse';
+      return {
+        ...d,
+        type: 'spouse_birthday',
+        firstName: d.spouseName || 'Spouse',
+        lastName: '',
+        devoteeName,
+        relation: `${rel} of ${devoteeName}`,
+        age: istNow.getFullYear() - new Date(d.spouseDOB).getFullYear(),
+        eventDate: d.spouseDOB,
+      };
+    };
 
     return successResponse(res, {
       period,
       birthdays: birthdays.map(enrichBirthday),
       anniversaries: anniversaries.map(enrichAnniversary),
+      spouseBirthdays: spouseBirthdays.map(enrichSpouse),
       totalBirthdays: birthdays.length,
       totalAnniversaries: anniversaries.length,
+      totalSpouseBirthdays: spouseBirthdays.length,
     });
   } catch (error) {
     next(error);
@@ -185,9 +204,10 @@ export const lookupDate = async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'Invalid month or day' });
     }
 
-    const [birthdays, anniversaries] = await Promise.all([
+    const [birthdays, anniversaries, spouseBirthdays] = await Promise.all([
       Devotee.aggregate(buildExactDateAggregation('dateOfBirth', m, d)),
       Devotee.aggregate(buildExactDateAggregation('anniversary', m, d)),
+      Devotee.aggregate(buildExactDateAggregation('spouseDOB', m, d)),
     ]);
 
     const istNow = getISTDate();
@@ -203,14 +223,30 @@ export const lookupDate = async (req, res, next) => {
       years: istNow.getFullYear() - new Date(dev.anniversary).getFullYear(),
       eventDate: dev.anniversary,
     });
+    const enrichSpouse = (dev) => {
+      const devoteeName = `${dev.firstName} ${dev.lastName || ''}`.trim();
+      const rel = dev.gender === 'Male' ? 'Wife' : dev.gender === 'Female' ? 'Husband' : 'Spouse';
+      return {
+        ...dev,
+        type: 'spouse_birthday',
+        firstName: dev.spouseName || 'Spouse',
+        lastName: '',
+        devoteeName,
+        relation: `${rel} of ${devoteeName}`,
+        age: istNow.getFullYear() - new Date(dev.spouseDOB).getFullYear(),
+        eventDate: dev.spouseDOB,
+      };
+    };
 
     return successResponse(res, {
       month: m,
       day: d,
       birthdays: birthdays.map(enrichBirthday),
       anniversaries: anniversaries.map(enrichAnniversary),
+      spouseBirthdays: spouseBirthdays.map(enrichSpouse),
       totalBirthdays: birthdays.length,
       totalAnniversaries: anniversaries.length,
+      totalSpouseBirthdays: spouseBirthdays.length,
     });
   } catch (error) {
     next(error);
@@ -222,7 +258,7 @@ export const getMonthlySummary = async (req, res, next) => {
   try {
     const targetMonth = req.query.month ? parseInt(req.query.month, 10) : getISTDate().getMonth() + 1;
 
-    const [birthdays, anniversaries] = await Promise.all([
+    const [birthdays, anniversaries, spouseBirthdays] = await Promise.all([
       Devotee.aggregate([
         { $match: { dateOfBirth: { $exists: true, $ne: null }, isActive: true } },
         { $addFields: { _month: { $month: { date: '$dateOfBirth', timezone: IST } }, _day: { $dayOfMonth: { date: '$dateOfBirth', timezone: IST } } } },
@@ -247,6 +283,18 @@ export const getMonthlySummary = async (req, res, next) => {
         },
         { $sort: { _day: 1 } },
       ]),
+      Devotee.aggregate([
+        { $match: { spouseDOB: { $exists: true, $ne: null }, isActive: true } },
+        { $addFields: { _month: { $month: { date: '$spouseDOB', timezone: IST } }, _day: { $dayOfMonth: { date: '$spouseDOB', timezone: IST } } } },
+        { $match: { _month: targetMonth } },
+        {
+          $project: {
+            firstName: 1, lastName: 1, spiritualName: 1, phone: 1, gender: 1, spouseName: 1,
+            spouseDOB: 1, _month: 1, _day: 1,
+          },
+        },
+        { $sort: { _day: 1 } },
+      ]),
     ]);
 
     const istNow = getISTDate();
@@ -265,8 +313,23 @@ export const getMonthlySummary = async (req, res, next) => {
         years: istNow.getFullYear() - new Date(d.anniversary).getFullYear(),
         eventDate: d.anniversary,
       })),
+      spouseBirthdays: spouseBirthdays.map(d => {
+        const devoteeName = `${d.firstName} ${d.lastName || ''}`.trim();
+        const rel = d.gender === 'Male' ? 'Wife' : d.gender === 'Female' ? 'Husband' : 'Spouse';
+        return {
+          ...d,
+          type: 'spouse_birthday',
+          firstName: d.spouseName || 'Spouse',
+          lastName: '',
+          devoteeName,
+          relation: `${rel} of ${devoteeName}`,
+          age: istNow.getFullYear() - new Date(d.spouseDOB).getFullYear(),
+          eventDate: d.spouseDOB,
+        };
+      }),
       totalBirthdays: birthdays.length,
       totalAnniversaries: anniversaries.length,
+      totalSpouseBirthdays: spouseBirthdays.length,
     });
   } catch (error) {
     next(error);
